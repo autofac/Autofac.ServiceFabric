@@ -13,95 +13,79 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class AutofacServiceExtensionsTests
 {
     [Fact]
-    public void RegisterStatefulService_ProvidedType()
+    public void RegisterStatefulService_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
-        builder.RegisterStatefulService<StatefulService1>("ServiceType");
-        builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
+        builder.RegisterModule(new StatefulServiceModule());
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
 
         container.AssertRegistered<StatefulService1>();
+        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "serviceTypeName", null);
     }
 
     [Fact]
-    public void RegisterStatelessService_ProvidedType()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatelessService<StatelessService1>("ServiceType");
-        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
-
-        var container = builder.Build();
-
-        container.AssertRegistered<StatelessService1>();
-    }
-
-    [Fact]
-    public void RegisterStatefulService_WithServiceFabricSupport()
+    public void RegisterStatefulService_DefaultArguments()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("ServiceType");
-        builder.RegisterServiceFabricSupport();
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", null);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_EmptyServiceTypeName()
+    {
+        var builder = new ContainerBuilder();
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => builder.RegisterStatefulService<StatefulService1>(string.Empty));
+
+        Assert.Equal("serviceTypeName", exception.ParamName);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_ExternallyOwned()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<StatefulService1>("serviceTypeName").ExternallyOwned();
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
+
+        Assert.Equal(typeof(StatefulService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_InstancePerDependency()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<StatefulService1>("serviceTypeName").InstancePerDependency();
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
+
+        Assert.Equal(typeof(StatefulService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_InternalsVisibleServiceType()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<InternalsVisibleStatefulService>("ServiceType");
         builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
 
         var container = builder.Build();
 
-        var registration = container.RegistrationFor<StatefulService1>();
-        const string MetadataKey = "Autofac.Extras.DynamicProxy.RegistrationExtensions.InterceptorsPropertyName";
-        var interceptorServices = registration.Metadata[MetadataKey] as IEnumerable<Service>;
-        Assert.NotNull(interceptorServices);
-        Assert.Contains(new TypedService(typeof(ServiceInterceptor)), interceptorServices);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_WithServiceFabricSupport()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatelessService<StatelessService1>("ServiceType");
-        builder.RegisterServiceFabricSupport();
-        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
-
-        var container = builder.Build();
-
-        var registration = container.RegistrationFor<StatelessService1>();
-        const string MetadataKey = "Autofac.Extras.DynamicProxy.RegistrationExtensions.InterceptorsPropertyName";
-        var interceptorServices = registration.Metadata[MetadataKey] as IEnumerable<Service>;
-        Assert.NotNull(interceptorServices);
-        Assert.Contains(new TypedService(typeof(ServiceInterceptor)), interceptorServices);
-    }
-
-    [Fact]
-    public void RegisterStatefulService_NoLifetimeScopeTag()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatefulService<StatefulService1>("ServiceType");
-        builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
-
-        var container = builder.Build();
-
-        container.AssertSharing<StatefulService1>(InstanceSharing.Shared);
-        container.AssertLifetime<StatefulService1, MatchingScopeLifetime>();
-        container.AssertOwnership<StatefulService1>(InstanceOwnership.OwnedByLifetimeScope);
-
-        var lifetime = (MatchingScopeLifetime)container.RegistrationFor<StatefulService1>().Lifetime;
-        Assert.Contains(Constants.DefaultLifetimeScopeTag, lifetime.TagsToMatch);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_NoLifetimeScopeTag()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatelessService<StatelessService1>("ServiceType");
-        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
-
-        var container = builder.Build();
-
-        container.AssertSharing<StatelessService1>(InstanceSharing.Shared);
-        container.AssertLifetime<StatelessService1, MatchingScopeLifetime>();
-        container.AssertOwnership<StatelessService1>(InstanceOwnership.OwnedByLifetimeScope);
-
-        var lifetime = (MatchingScopeLifetime)container.RegistrationFor<StatelessService1>().Lifetime;
-        Assert.Contains(Constants.DefaultLifetimeScopeTag, lifetime.TagsToMatch);
+        container.AssertRegistered<InternalsVisibleStatefulService>();
     }
 
     [Fact]
@@ -123,6 +107,198 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
+    public void RegisterStatefulService_LifetimeScopeTagFactoryCallback()
+    {
+        var builder = new ContainerBuilder();
+        const string LifetimeScopeTag = "CustomTag";
+        builder.RegisterStatefulService<StatefulService1>("ServiceType", LifetimeScopeTag);
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        container.AssertRegistered<StatefulService1>();
+        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", LifetimeScopeTag);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_NoLifetimeScopeTag()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<StatefulService1>("ServiceType");
+        builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
+
+        var container = builder.Build();
+
+        container.AssertSharing<StatefulService1>(InstanceSharing.Shared);
+        container.AssertLifetime<StatefulService1, MatchingScopeLifetime>();
+        container.AssertOwnership<StatefulService1>(InstanceOwnership.OwnedByLifetimeScope);
+
+        var lifetime = (MatchingScopeLifetime)container.RegistrationFor<StatefulService1>().Lifetime;
+        Assert.Contains(Constants.DefaultLifetimeScopeTag, lifetime.TagsToMatch);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_NonPublicType()
+    {
+        var builder = new ContainerBuilder();
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => builder.RegisterStatefulService<InternalStatefulService>("ServiceType"));
+
+        Assert.Equal(typeof(InternalStatefulService).GetInvalidProxyTypeErrorMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_NullBuilder()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(
+                () => AutofacServiceExtensions.RegisterStatefulService<StatefulService1>(null!, "ServiceType"));
+
+        Assert.Equal("builder", exception.ParamName);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_NullServiceTypeName()
+    {
+        var builder = new ContainerBuilder();
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => builder.RegisterStatefulService<StatefulService1>(null!));
+
+        Assert.Equal("serviceTypeName", exception.ParamName);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_ProvidedType()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<StatefulService1>("ServiceType");
+        builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
+
+        var container = builder.Build();
+
+        container.AssertRegistered<StatefulService1>();
+    }
+
+    [Fact]
+    public void RegisterStatefulService_SealedType()
+    {
+        var builder = new ContainerBuilder();
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => builder.RegisterStatefulService<SealedStatefulService>("ServiceType"));
+
+        Assert.Equal(typeof(SealedStatefulService).GetInvalidProxyTypeErrorMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_SingleInstance()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<StatefulService1>("serviceTypeName").SingleInstance();
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
+
+        Assert.Equal(typeof(StatefulService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_WithServiceFabricSupport()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<StatefulService1>("ServiceType");
+        builder.RegisterServiceFabricSupport();
+        builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
+
+        var container = builder.Build();
+
+        var registration = container.RegistrationFor<StatefulService1>();
+        const string MetadataKey = "Autofac.Extras.DynamicProxy.RegistrationExtensions.InterceptorsPropertyName";
+        var interceptorServices = registration.Metadata[MetadataKey] as IEnumerable<Service>;
+        Assert.NotNull(interceptorServices);
+        Assert.Contains(new TypedService(typeof(ServiceInterceptor)), interceptorServices);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_CalledFromModuleLoad()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterModule(new StatelessServiceModule());
+        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        container.AssertRegistered<StatelessService1>();
+        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "serviceTypeName", null);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_DefaultArguments()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatelessService<StatelessService1>("ServiceType");
+        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType", null);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_EmptyServiceTypeName()
+    {
+        var builder = new ContainerBuilder();
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => builder.RegisterStatelessService<StatelessService1>(string.Empty));
+
+        Assert.Equal("serviceTypeName", exception.ParamName);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_ExternallyOwned()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatelessService<StatelessService1>("serviceTypeName").ExternallyOwned();
+        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
+
+        Assert.Equal(typeof(StatelessService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_InstancePerDependency()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatelessService<StatelessService1>("serviceTypeName").InstancePerDependency();
+        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
+
+        Assert.Equal(typeof(StatelessService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_InternalsVisibleServiceType()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatelessService<InternalsVisibleStatelessService>("ServiceType");
+        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
+
+        var container = builder.Build();
+
+        container.AssertRegistered<InternalsVisibleStatelessService>();
+    }
+
+    [Fact]
     public void RegisterStatelessService_LifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
@@ -141,47 +317,6 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulService_DefaultArguments()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatefulService<StatefulService1>("ServiceType");
-        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var container = builder.Build();
-
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", null);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_DefaultArguments()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatelessService<StatelessService1>("ServiceType");
-        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var container = builder.Build();
-
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType", null);
-    }
-
-    [Fact]
-    public void RegisterStatefulService_LifetimeScopeTagFactoryCallback()
-    {
-        var builder = new ContainerBuilder();
-        const string LifetimeScopeTag = "CustomTag";
-        builder.RegisterStatefulService<StatefulService1>("ServiceType", LifetimeScopeTag);
-        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var container = builder.Build();
-
-        container.AssertRegistered<StatefulService1>();
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", LifetimeScopeTag);
-    }
-
-    [Fact]
     public void RegisterStatelessService_LifetimeScopeTagFactoryCallback()
     {
         var builder = new ContainerBuilder();
@@ -197,66 +332,20 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulService_InternalsVisibleServiceType()
+    public void RegisterStatelessService_NoLifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
-        builder.RegisterStatefulService<InternalsVisibleStatefulService>("ServiceType");
-        builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
-
-        var container = builder.Build();
-
-        container.AssertRegistered<InternalsVisibleStatefulService>();
-    }
-
-    [Fact]
-    public void RegisterStatelessService_InternalsVisibleServiceType()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatelessService<InternalsVisibleStatelessService>("ServiceType");
+        builder.RegisterStatelessService<StatelessService1>("ServiceType");
         builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
 
         var container = builder.Build();
 
-        container.AssertRegistered<InternalsVisibleStatelessService>();
-    }
+        container.AssertSharing<StatelessService1>(InstanceSharing.Shared);
+        container.AssertLifetime<StatelessService1, MatchingScopeLifetime>();
+        container.AssertOwnership<StatelessService1>(InstanceOwnership.OwnedByLifetimeScope);
 
-    [Fact]
-    public void RegisterStatefulService_CalledFromModuleLoad()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterModule(new StatefulServiceModule());
-        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var container = builder.Build();
-
-        container.AssertRegistered<StatefulService1>();
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "serviceTypeName", null);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_CalledFromModuleLoad()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterModule(new StatelessServiceModule());
-        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var container = builder.Build();
-
-        container.AssertRegistered<StatelessService1>();
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "serviceTypeName", null);
-    }
-
-    [Fact]
-    public void RegisterStatefulService_NonPublicType()
-    {
-        var builder = new ContainerBuilder();
-
-        var exception = Assert.Throws<ArgumentException>(
-            () => builder.RegisterStatefulService<InternalStatefulService>("ServiceType"));
-
-        Assert.Equal(typeof(InternalStatefulService).GetInvalidProxyTypeErrorMessage(), exception.Message);
+        var lifetime = (MatchingScopeLifetime)container.RegistrationFor<StatelessService1>().Lifetime;
+        Assert.Contains(Constants.DefaultLifetimeScopeTag, lifetime.TagsToMatch);
     }
 
     [Fact]
@@ -271,54 +360,12 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulService_SealedType()
-    {
-        var builder = new ContainerBuilder();
-
-        var exception = Assert.Throws<ArgumentException>(
-            () => builder.RegisterStatefulService<SealedStatefulService>("ServiceType"));
-
-        Assert.Equal(typeof(SealedStatefulService).GetInvalidProxyTypeErrorMessage(), exception.Message);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_SealedType()
-    {
-        var builder = new ContainerBuilder();
-
-        var exception = Assert.Throws<ArgumentException>(
-            () => builder.RegisterStatelessService<SealedStatelessService>("ServiceType"));
-
-        Assert.Equal(typeof(SealedStatelessService).GetInvalidProxyTypeErrorMessage(), exception.Message);
-    }
-
-    [Fact]
-    public void RegisterStatefulService_NullBuilder()
-    {
-        var exception = Assert.Throws<ArgumentNullException>(
-                () => AutofacServiceExtensions.RegisterStatefulService<StatefulService1>(null!, "ServiceType"));
-
-        Assert.Equal("builder", exception.ParamName);
-    }
-
-    [Fact]
     public void RegisterStatelessService_NullBuilder()
     {
         var exception = Assert.Throws<ArgumentNullException>(
             () => AutofacServiceExtensions.RegisterStatelessService<StatelessService1>(null!, "ServiceType"));
 
         Assert.Equal("builder", exception.ParamName);
-    }
-
-    [Fact]
-    public void RegisterStatefulService_NullServiceTypeName()
-    {
-        var builder = new ContainerBuilder();
-
-        var exception = Assert.Throws<ArgumentException>(
-            () => builder.RegisterStatefulService<StatefulService1>(null!));
-
-        Assert.Equal("serviceTypeName", exception.ParamName);
     }
 
     [Fact]
@@ -333,64 +380,26 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulService_EmptyServiceTypeName()
+    public void RegisterStatelessService_ProvidedType()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatelessService<StatelessService1>("ServiceType");
+        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
+
+        var container = builder.Build();
+
+        container.AssertRegistered<StatelessService1>();
+    }
+
+    [Fact]
+    public void RegisterStatelessService_SealedType()
     {
         var builder = new ContainerBuilder();
 
         var exception = Assert.Throws<ArgumentException>(
-            () => builder.RegisterStatefulService<StatefulService1>(string.Empty));
+            () => builder.RegisterStatelessService<SealedStatelessService>("ServiceType"));
 
-        Assert.Equal("serviceTypeName", exception.ParamName);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_EmptyServiceTypeName()
-    {
-        var builder = new ContainerBuilder();
-
-        var exception = Assert.Throws<ArgumentException>(
-            () => builder.RegisterStatelessService<StatelessService1>(string.Empty));
-
-        Assert.Equal("serviceTypeName", exception.ParamName);
-    }
-
-    [Fact]
-    public void RegisterStatefulService_InstancePerDependency()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatefulService<StatefulService1>("serviceTypeName").InstancePerDependency();
-        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
-
-        Assert.Equal(typeof(StatefulService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_InstancePerDependency()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatelessService<StatelessService1>("serviceTypeName").InstancePerDependency();
-        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
-
-        Assert.Equal(typeof(StatelessService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
-    }
-
-    [Fact]
-    public void RegisterStatefulService_SingleInstance()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatefulService<StatefulService1>("serviceTypeName").SingleInstance();
-        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
-
-        Assert.Equal(typeof(StatefulService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
+        Assert.Equal(typeof(SealedStatelessService).GetInvalidProxyTypeErrorMessage(), exception.Message);
     }
 
     [Fact]
@@ -407,29 +416,20 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulService_ExternallyOwned()
+    public void RegisterStatelessService_WithServiceFabricSupport()
     {
         var builder = new ContainerBuilder();
-        builder.RegisterStatefulService<StatefulService1>("serviceTypeName").ExternallyOwned();
-        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
+        builder.RegisterStatelessService<StatelessService1>("ServiceType");
+        builder.RegisterServiceFabricSupport();
+        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
 
-        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
+        var container = builder.Build();
 
-        Assert.Equal(typeof(StatefulService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
-    }
-
-    [Fact]
-    public void RegisterStatelessService_ExternallyOwned()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterStatelessService<StatelessService1>("serviceTypeName").ExternallyOwned();
-        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
-        builder.RegisterInstance(factoryMock);
-
-        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build());
-
-        Assert.Equal(typeof(StatelessService1).GetServiceNotRegisteredAsInstancePerLifetimeScopeMessage(), exception.Message);
+        var registration = container.RegistrationFor<StatelessService1>();
+        const string MetadataKey = "Autofac.Extras.DynamicProxy.RegistrationExtensions.InterceptorsPropertyName";
+        var interceptorServices = registration.Metadata[MetadataKey] as IEnumerable<Service>;
+        Assert.NotNull(interceptorServices);
+        Assert.Contains(new TypedService(typeof(ServiceInterceptor)), interceptorServices);
     }
 
     public class StatefulServiceModule : Module

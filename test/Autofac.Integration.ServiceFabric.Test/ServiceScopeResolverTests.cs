@@ -6,6 +6,47 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class ServiceScopeResolverTests
 {
     [Fact]
+    public void ResolveOrDispose_CallbackCompletes()
+    {
+        using var container = BuildContainer();
+        var serviceScope = container.BeginLifetimeScope();
+
+        Assert.Throws<Autofac.Core.Registration.ComponentNotRegisteredException>(
+            () => ServiceScopeResolver.ResolveOrDispose<Unresolvable>(serviceScope, (_, _) => { }));
+
+        Assert.Throws<ObjectDisposedException>(() => serviceScope.Resolve<Resolvable>());
+    }
+
+    [Fact]
+    public void ResolveOrDispose_CallbackResolvesFromScope()
+    {
+        using var container = BuildContainer();
+        var serviceScope = container.BeginLifetimeScope();
+        Resolvable? resolvedInCallback = null;
+
+        Assert.Throws<Autofac.Core.Registration.ComponentNotRegisteredException>(
+            () => ServiceScopeResolver.ResolveOrDispose<Unresolvable>(
+                serviceScope,
+                (scope, _) => resolvedInCallback = scope.Resolve<Resolvable>()));
+
+        Assert.NotNull(resolvedInCallback);
+    }
+
+    [Fact]
+    public void ResolveOrDispose_CallbackThrows()
+    {
+        using var container = BuildContainer();
+        var serviceScope = container.BeginLifetimeScope();
+        var callbackException = new InvalidOperationException("Callback failed");
+
+        var thrown = Assert.Throws<InvalidOperationException>(
+            () => ServiceScopeResolver.ResolveOrDispose<Unresolvable>(serviceScope, (_, _) => throw callbackException));
+
+        Assert.Same(callbackException, thrown);
+        Assert.Throws<ObjectDisposedException>(() => serviceScope.Resolve<Resolvable>());
+    }
+
+    [Fact]
     public void ResolveOrDispose_ResolvableService()
     {
         using var container = BuildContainer();
@@ -36,47 +77,6 @@ public sealed class ServiceScopeResolverTests
 
         Assert.Same(serviceScope, capturedScope);
         Assert.Same(thrown, capturedException);
-    }
-
-    [Fact]
-    public void ResolveOrDispose_CallbackResolvesFromScope()
-    {
-        using var container = BuildContainer();
-        var serviceScope = container.BeginLifetimeScope();
-        Resolvable? resolvedInCallback = null;
-
-        Assert.Throws<Autofac.Core.Registration.ComponentNotRegisteredException>(
-            () => ServiceScopeResolver.ResolveOrDispose<Unresolvable>(
-                serviceScope,
-                (scope, _) => resolvedInCallback = scope.Resolve<Resolvable>()));
-
-        Assert.NotNull(resolvedInCallback);
-    }
-
-    [Fact]
-    public void ResolveOrDispose_CallbackCompletes()
-    {
-        using var container = BuildContainer();
-        var serviceScope = container.BeginLifetimeScope();
-
-        Assert.Throws<Autofac.Core.Registration.ComponentNotRegisteredException>(
-            () => ServiceScopeResolver.ResolveOrDispose<Unresolvable>(serviceScope, (_, _) => { }));
-
-        Assert.Throws<ObjectDisposedException>(() => serviceScope.Resolve<Resolvable>());
-    }
-
-    [Fact]
-    public void ResolveOrDispose_CallbackThrows()
-    {
-        using var container = BuildContainer();
-        var serviceScope = container.BeginLifetimeScope();
-        var callbackException = new InvalidOperationException("Callback failed");
-
-        var thrown = Assert.Throws<InvalidOperationException>(
-            () => ServiceScopeResolver.ResolveOrDispose<Unresolvable>(serviceScope, (_, _) => throw callbackException));
-
-        Assert.Same(callbackException, thrown);
-        Assert.Throws<ObjectDisposedException>(() => serviceScope.Resolve<Resolvable>());
     }
 
     private static IContainer BuildContainer()
