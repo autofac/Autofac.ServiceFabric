@@ -9,3 +9,7 @@
 
 # Convert to file-scoped namespaces.
 7f1ae7e5aa0c2d959cd7ef99e2abe876f46c4adc
+
+# Rename and reorder tests to match the unit and specification test rules.
+029b4ae013acb25342aec80f5a3db568106651a0
+c5a596500e72f80060a4bbb9a22cf01556dae314
