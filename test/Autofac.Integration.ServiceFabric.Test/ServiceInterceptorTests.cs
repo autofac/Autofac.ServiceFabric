@@ -11,7 +11,7 @@ public sealed class ServiceInterceptorTests
     [Theory]
     [InlineData("OnCloseAsync")]
     [InlineData("OnAbort")]
-    public void DisposesLifetimeScopeWhenTriggerMethodInvoked(string methodName)
+    public void Intercept_TriggerMethod(string methodName)
     {
         var lifetimeScope = Substitute.For<ILifetimeScope>();
 

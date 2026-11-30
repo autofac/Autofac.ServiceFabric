@@ -9,7 +9,7 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class ActorInterceptorTests
 {
     [Fact]
-    public void DisposesLifetimeScopeWhenTriggerMethodInvoked()
+    public void Intercept_OnDeactivateAsyncInvocation()
     {
         var lifetimeScope = Substitute.For<ILifetimeScope>();
 

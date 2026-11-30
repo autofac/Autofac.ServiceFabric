@@ -11,7 +11,7 @@ public sealed class ServiceFabricModuleTests
     [InlineData(typeof(IActorFactoryRegistration))]
     [InlineData(typeof(IStatefulServiceFactoryRegistration))]
     [InlineData(typeof(IStatelessServiceFactoryRegistration))]
-    public void RegistersRequiredSupportTypes(Type interceptorType)
+    public void RegisterServiceFabricSupport_RequiredSupportType(Type interceptorType)
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -21,7 +21,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void ActorFactoryRegistrationReceivesProvidedConstructorExceptionCallbackParameter()
+    public void RegisterServiceFabricSupport_ActorFactoryProvidedConstructorExceptionCallback()
     {
         var builder = new ContainerBuilder();
         Exception? capturedException = null;
@@ -45,7 +45,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void ActorFactoryRegistrationReceivesDefaultConstructorExceptionCallbackParameter()
+    public void RegisterServiceFabricSupport_ActorFactoryDefaultConstructorExceptionCallback()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -56,7 +56,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void ActorFactoryRegistrationReceivesProvidedConfigurationActionParameter()
+    public void RegisterServiceFabricSupport_ActorFactoryProvidedConfigurationAction()
     {
         var builder = new ContainerBuilder();
         var invoked = false;
@@ -70,7 +70,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void ActorFactoryRegistrationReceivesDefaultConfigurationActionParameter()
+    public void RegisterServiceFabricSupport_ActorFactoryDefaultConfigurationAction()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -81,7 +81,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatefulServiceFactoryRegistrationReceivesProvidedConstructorExceptionCallbackParameter()
+    public void RegisterServiceFabricSupport_StatefulFactoryProvidedConstructorExceptionCallback()
     {
         var builder = new ContainerBuilder();
         Exception? capturedException = null;
@@ -105,7 +105,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatefulServiceFactoryRegistrationReceivesDefaultConstructorExceptionCallbackParameter()
+    public void RegisterServiceFabricSupport_StatefulFactoryDefaultConstructorExceptionCallback()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -116,7 +116,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatefulServiceFactoryRegistrationReceivesProvidedConfigurationActionParameter()
+    public void RegisterServiceFabricSupport_StatefulFactoryProvidedConfigurationAction()
     {
         var builder = new ContainerBuilder();
         var invoked = false;
@@ -130,7 +130,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatefulServiceFactoryRegistrationReceivesDefaultConfigurationActionParameter()
+    public void RegisterServiceFabricSupport_StatefulFactoryDefaultConfigurationAction()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -141,7 +141,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatelessServiceFactoryRegistrationReceivesProvidedConstructorExceptionCallbackParameter()
+    public void RegisterServiceFabricSupport_StatelessFactoryProvidedConstructorExceptionCallback()
     {
         var builder = new ContainerBuilder();
         Exception? capturedException = null;
@@ -165,7 +165,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatelessServiceFactoryRegistrationReceivesDefaultConstructorExceptionCallbackParameter()
+    public void RegisterServiceFabricSupport_StatelessFactoryDefaultConstructorExceptionCallback()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -176,7 +176,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatelessServiceFactoryRegistrationReceivesProvidedConfigurationActionParameter()
+    public void RegisterServiceFabricSupport_StatelessFactoryProvidedConfigurationAction()
     {
         var builder = new ContainerBuilder();
         var invoked = false;
@@ -190,7 +190,7 @@ public sealed class ServiceFabricModuleTests
     }
 
     [Fact]
-    public void StatelessServiceFactoryRegistrationReceivesDefaultConfigurationActionParameter()
+    public void RegisterServiceFabricSupport_StatelessFactoryDefaultConfigurationAction()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();

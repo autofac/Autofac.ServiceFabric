@@ -12,7 +12,7 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class AutofacActorExtensionsTests
 {
     [Fact]
-    public void RegisterActorRegistersProvidedType()
+    public void RegisterActor_ProvidedType()
     {
         var builder = new ContainerBuilder();
         builder.RegisterActor<Actor1>();
@@ -24,7 +24,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorAppliesInterceptor()
+    public void RegisterActor_WithServiceFabricSupport()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -41,7 +41,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorWithoutTagRegistersInstancePerMatchingLifetimeScope()
+    public void RegisterActor_NoLifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
         builder.RegisterActor<Actor1>();
@@ -58,7 +58,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorWithTagRegistersInstancePerMatchingLifetimeScope()
+    public void RegisterActor_LifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "Tag";
@@ -76,7 +76,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorAddsFactoryCallback()
+    public void RegisterActor_DefaultArguments()
     {
         var builder = new ContainerBuilder();
         builder.RegisterActor<Actor1>();
@@ -89,7 +89,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorSupportsInternalsVisibleToDynamicProxyGenAssembly2()
+    public void RegisterActor_InternalsVisibleActorType()
     {
         var builder = new ContainerBuilder();
         builder.RegisterActor<InternalsVisibleActor>();
@@ -101,7 +101,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorCanBeCalledFromModuleLoad()
+    public void RegisterActor_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
         builder.RegisterModule(new ActorModule());
@@ -115,7 +115,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorCanBeCalledWithStateManagerFactory()
+    public void RegisterActor_StateManagerFactory()
     {
         var builder = new ContainerBuilder();
 
@@ -131,7 +131,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorCanBeCalledWithStateProvider()
+    public void RegisterActor_StateProvider()
     {
         var builder = new ContainerBuilder();
         var stateProvider = Substitute.For<IActorStateProvider>();
@@ -146,7 +146,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorCanBeCalledWithSettings()
+    public void RegisterActor_Settings()
     {
         var builder = new ContainerBuilder();
         var settings = new ActorServiceSettings();
@@ -161,7 +161,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorCanBeCalledWithLifetimeScopeTag()
+    public void RegisterActor_LifetimeScopeTagFactoryCallback()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "Tag";
@@ -176,7 +176,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorThrowsIfProvidedBuilderIsNull()
+    public void RegisterActor_NullBuilder()
     {
         var exception = Assert.Throws<ArgumentNullException>(() => AutofacActorExtensions.RegisterActor<Actor1>(null!));
 
@@ -184,7 +184,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorThrowsIfProvidedTypeIsSealed()
+    public void RegisterActor_SealedType()
     {
         var builder = new ContainerBuilder();
 
@@ -194,7 +194,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorThrowsIfProvidedActorServiceTypeIsNotInheritedFromActorService()
+    public void RegisterActor_ActorServiceTypeNotActorService()
     {
         var builder = new ContainerBuilder();
 
@@ -204,7 +204,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActorThrowsIfProvidedTypeIsNotPublic()
+    public void RegisterActor_NonPublicType()
     {
         var builder = new ContainerBuilder();
 
@@ -214,7 +214,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterActorLifetimeScopeChangedToInstancePerDependency()
+    public void RegisterActor_InstancePerDependency()
     {
         var builder = new ContainerBuilder();
         var factoryMock = Substitute.For<IActorFactoryRegistration>();
@@ -227,7 +227,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterActorLifetimeScopeChangedToSingleInstance()
+    public void RegisterActor_SingleInstance()
     {
         var builder = new ContainerBuilder();
         var factoryMock = Substitute.For<IActorFactoryRegistration>();
@@ -240,7 +240,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterActorLifetimeScopeChangedToExternallyOwned()
+    public void RegisterActor_ExternallyOwned()
     {
         var builder = new ContainerBuilder();
         var factoryMock = Substitute.For<IActorFactoryRegistration>();

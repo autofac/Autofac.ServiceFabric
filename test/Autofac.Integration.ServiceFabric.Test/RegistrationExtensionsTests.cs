@@ -6,7 +6,7 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class RegistrationExtensionsTests
 {
     [Fact]
-    public void RegisterServiceFabricSupportOnlyAddsModuleOnce()
+    public void RegisterServiceFabricSupport_CalledTwice()
     {
         var builder = new ContainerBuilder();
         builder.RegisterServiceFabricSupport();
@@ -22,7 +22,7 @@ public sealed class RegistrationExtensionsTests
     }
 
     [Fact]
-    public void RegisterServiceFabricSupportThrowsWhenContainerBuilderIsNull()
+    public void RegisterServiceFabricSupport_NullBuilder()
     {
         var exception = Assert.Throws<ArgumentNullException>(() => RegistrationExtensions.RegisterServiceFabricSupport(null!));
 

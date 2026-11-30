@@ -13,7 +13,7 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class AutofacServiceExtensionsTests
 {
     [Fact]
-    public void RegisterStatefulServiceRegistersProvidedType()
+    public void RegisterStatefulService_ProvidedType()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("ServiceType");
@@ -25,7 +25,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceRegistersProvidedType()
+    public void RegisterStatelessService_ProvidedType()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("ServiceType");
@@ -37,7 +37,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceAppliesInterceptor()
+    public void RegisterStatefulService_WithServiceFabricSupport()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("ServiceType");
@@ -54,7 +54,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceAppliesInterceptor()
+    public void RegisterStatelessService_WithServiceFabricSupport()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("ServiceType");
@@ -71,7 +71,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceWithoutTagRegistersInstancePerMatchingLifetimeScope()
+    public void RegisterStatefulService_NoLifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("ServiceType");
@@ -88,7 +88,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceWithoutTagRegistersInstancePerMatchingLifetimeScope()
+    public void RegisterStatelessService_NoLifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("ServiceType");
@@ -105,7 +105,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceWithTagRegistersInstancePerMatchingLifetimeScope()
+    public void RegisterStatefulService_LifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "Tag";
@@ -123,7 +123,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceWithTagRegistersInstancePerMatchingLifetimeScope()
+    public void RegisterStatelessService_LifetimeScopeTag()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "Tag";
@@ -141,7 +141,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceAddsFactoryCallback()
+    public void RegisterStatefulService_DefaultArguments()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("ServiceType");
@@ -154,7 +154,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceAddsFactoryCallback()
+    public void RegisterStatelessService_DefaultArguments()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("ServiceType");
@@ -167,7 +167,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceCanBeCalledWithLifetimeScopeTag()
+    public void RegisterStatefulService_LifetimeScopeTagFactoryCallback()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "CustomTag";
@@ -182,7 +182,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceCanBeCalledWithLifetimeScopeTag()
+    public void RegisterStatelessService_LifetimeScopeTagFactoryCallback()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "CustomTag";
@@ -197,7 +197,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceSupportsInternalsVisibleToDynamicProxyGenAssembly2()
+    public void RegisterStatefulService_InternalsVisibleServiceType()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<InternalsVisibleStatefulService>("ServiceType");
@@ -209,7 +209,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceSupportsInternalsVisibleToDynamicProxyGenAssembly2()
+    public void RegisterStatelessService_InternalsVisibleServiceType()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<InternalsVisibleStatelessService>("ServiceType");
@@ -221,7 +221,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceCanBeCalledFromModuleLoad()
+    public void RegisterStatefulService_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
         builder.RegisterModule(new StatefulServiceModule());
@@ -235,7 +235,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceCanBeCalledFromModuleLoad()
+    public void RegisterStatelessService_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
         builder.RegisterModule(new StatelessServiceModule());
@@ -249,7 +249,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceThrowsIfProvidedTypeIsNotPublic()
+    public void RegisterStatefulService_NonPublicType()
     {
         var builder = new ContainerBuilder();
 
@@ -260,7 +260,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceThrowsIfProvidedTypeIsNotPublic()
+    public void RegisterStatelessService_NonPublicType()
     {
         var builder = new ContainerBuilder();
 
@@ -271,7 +271,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceThrowsIfProvidedTypeIsSealed()
+    public void RegisterStatefulService_SealedType()
     {
         var builder = new ContainerBuilder();
 
@@ -282,7 +282,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceThrowsIfProvidedTypeIsSealed()
+    public void RegisterStatelessService_SealedType()
     {
         var builder = new ContainerBuilder();
 
@@ -293,7 +293,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceThrowsIfProvidedBuilderIsNull()
+    public void RegisterStatefulService_NullBuilder()
     {
         var exception = Assert.Throws<ArgumentNullException>(
                 () => AutofacServiceExtensions.RegisterStatefulService<StatefulService1>(null!, "ServiceType"));
@@ -302,7 +302,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceThrowsIfProvidedBuilderIsNull()
+    public void RegisterStatelessService_NullBuilder()
     {
         var exception = Assert.Throws<ArgumentNullException>(
             () => AutofacServiceExtensions.RegisterStatelessService<StatelessService1>(null!, "ServiceType"));
@@ -311,7 +311,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceThrowsIfProvidedServiceTypeNameIsNull()
+    public void RegisterStatefulService_NullServiceTypeName()
     {
         var builder = new ContainerBuilder();
 
@@ -322,7 +322,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceThrowsIfProvidedServiceTypeNameIsNull()
+    public void RegisterStatelessService_NullServiceTypeName()
     {
         var builder = new ContainerBuilder();
 
@@ -333,7 +333,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulServiceThrowsIfProvidedServiceTypeNameIsEmpty()
+    public void RegisterStatefulService_EmptyServiceTypeName()
     {
         var builder = new ContainerBuilder();
 
@@ -344,7 +344,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessServiceThrowsIfProvidedServiceTypeNameIsEmpty()
+    public void RegisterStatelessService_EmptyServiceTypeName()
     {
         var builder = new ContainerBuilder();
 
@@ -355,7 +355,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterStatefulServiceLifetimeScopeChangedToInstancePerDependency()
+    public void RegisterStatefulService_InstancePerDependency()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("serviceTypeName").InstancePerDependency();
@@ -368,7 +368,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterStatelessServiceLifetimeScopeChangedToInstancePerDependency()
+    public void RegisterStatelessService_InstancePerDependency()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("serviceTypeName").InstancePerDependency();
@@ -381,7 +381,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterStatefulServiceLifetimeScopeChangedToSingleInstance()
+    public void RegisterStatefulService_SingleInstance()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("serviceTypeName").SingleInstance();
@@ -394,7 +394,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterStatelessServiceLifetimeScopeChangedToSingleInstance()
+    public void RegisterStatelessService_SingleInstance()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("serviceTypeName").SingleInstance();
@@ -407,7 +407,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterStatefulServiceLifetimeScopeChangedToExternallyOwned()
+    public void RegisterStatefulService_ExternallyOwned()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("serviceTypeName").ExternallyOwned();
@@ -420,7 +420,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void ContainerBuildThrowsIfRegisterStatelessServiceLifetimeScopeChangedToExternallyOwned()
+    public void RegisterStatelessService_ExternallyOwned()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("serviceTypeName").ExternallyOwned();

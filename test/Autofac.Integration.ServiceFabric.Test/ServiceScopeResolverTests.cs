@@ -6,7 +6,7 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class ServiceScopeResolverTests
 {
     [Fact]
-    public void ReturnsResolvedInstanceWithoutDisposingScope()
+    public void ResolveOrDispose_ResolvableService()
     {
         using var container = BuildContainer();
         var serviceScope = container.BeginLifetimeScope();
@@ -20,7 +20,7 @@ public sealed class ServiceScopeResolverTests
     }
 
     [Fact]
-    public void PassesFailingScopeAndExceptionToCallback()
+    public void ResolveOrDispose_UnresolvableService()
     {
         using var container = BuildContainer();
         var serviceScope = container.BeginLifetimeScope();
@@ -39,7 +39,7 @@ public sealed class ServiceScopeResolverTests
     }
 
     [Fact]
-    public void CallbackCanResolveFromScopeBeforeItIsDisposed()
+    public void ResolveOrDispose_CallbackResolvesFromScope()
     {
         using var container = BuildContainer();
         var serviceScope = container.BeginLifetimeScope();
@@ -54,7 +54,7 @@ public sealed class ServiceScopeResolverTests
     }
 
     [Fact]
-    public void DisposesScopeAfterCallbackCompletes()
+    public void ResolveOrDispose_CallbackCompletes()
     {
         using var container = BuildContainer();
         var serviceScope = container.BeginLifetimeScope();
@@ -66,7 +66,7 @@ public sealed class ServiceScopeResolverTests
     }
 
     [Fact]
-    public void DisposesScopeWhenCallbackThrows()
+    public void ResolveOrDispose_CallbackThrows()
     {
         using var container = BuildContainer();
         var serviceScope = container.BeginLifetimeScope();
