@@ -49,8 +49,8 @@
     <AdditionalFiles Include="..\..\build\stylecop.json" Link="stylecop.json" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Autofac" Version="9.3.2" />
-    <PackageReference Include="Autofac.Extras.DynamicProxy" Version="8.1.0" />
+    <PackageReference Include="Autofac" Version="9.3.5" />
+    <PackageReference Include="Autofac.Extras.DynamicProxy" Version="8.1.1" />
     <!--
       These are deliberately the OLDEST supported Service Fabric SDK, not the newest.
       Every Microsoft.ServiceFabric.* package pins its siblings to an exact version, so
@@ -72,16 +72,16 @@
       through .Services and are intentionally not referenced directly - each declared
       floor is another version consumers would be forced to upgrade to.
     -->
-    <PackageReference Include="Microsoft.ServiceFabric.Actors" Version="8.0.0" />
-    <PackageReference Include="Microsoft.ServiceFabric.Services" Version="8.0.0" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.400" Condition="Exists('$(MSBuildThisFileDirectory)../../.git')">
+    <PackageReference Include="Microsoft.ServiceFabric.Actors" Version="8.8.121" />
+    <PackageReference Include="Microsoft.ServiceFabric.Services" Version="8.8.121" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" Condition="Exists('$(MSBuildThisFileDirectory)../../.git')">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.32.0.713">
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556">
+    <PackageReference Include="StyleCop.Analyzers" Version="1.4.47-beta">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
