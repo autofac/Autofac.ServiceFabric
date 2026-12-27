@@ -27,6 +27,20 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
+    public void RegisterStatefulService_ConfigurationAction()
+    {
+        var builder = new ContainerBuilder();
+        Action<ContainerBuilder> configurationAction = _ => { };
+        builder.RegisterStatefulService<StatefulService1>("ServiceType", configurationAction: configurationAction);
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", null, configurationAction);
+    }
+
+    [Fact]
     public void RegisterStatefulService_DefaultArguments()
     {
         var builder = new ContainerBuilder();
@@ -119,6 +133,23 @@ public sealed class AutofacServiceExtensionsTests
 
         container.AssertRegistered<StatefulService1>();
         factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", LifetimeScopeTag);
+    }
+
+    [Fact]
+    public void RegisterStatefulService_MultipleRegistrationsWithConfigurationActions()
+    {
+        var builder = new ContainerBuilder();
+        Action<ContainerBuilder> configurationAction1 = _ => { };
+        Action<ContainerBuilder> configurationAction2 = _ => { };
+        builder.RegisterStatefulService<StatefulService1>("ServiceType1", configurationAction: configurationAction1);
+        builder.RegisterStatefulService<StatefulService2>("ServiceType2", configurationAction: configurationAction2);
+        var factoryMock = Substitute.For<IStatefulServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType1", null, configurationAction1);
+        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService2>(container, "ServiceType2", null, configurationAction2);
     }
 
     [Fact]
@@ -237,6 +268,20 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
+    public void RegisterStatelessService_ConfigurationAction()
+    {
+        var builder = new ContainerBuilder();
+        Action<ContainerBuilder> configurationAction = _ => { };
+        builder.RegisterStatelessService<StatelessService1>("ServiceType", configurationAction: configurationAction);
+        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType", null, configurationAction);
+    }
+
+    [Fact]
     public void RegisterStatelessService_DefaultArguments()
     {
         var builder = new ContainerBuilder();
@@ -329,6 +374,23 @@ public sealed class AutofacServiceExtensionsTests
 
         container.AssertRegistered<StatelessService1>();
         factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType", LifetimeScopeTag);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_MultipleRegistrationsWithConfigurationActions()
+    {
+        var builder = new ContainerBuilder();
+        Action<ContainerBuilder> configurationAction1 = _ => { };
+        Action<ContainerBuilder> configurationAction2 = _ => { };
+        builder.RegisterStatelessService<StatelessService1>("ServiceType1", configurationAction: configurationAction1);
+        builder.RegisterStatelessService<StatelessService2>("ServiceType2", configurationAction: configurationAction2);
+        var factoryMock = Substitute.For<IStatelessServiceFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType1", null, configurationAction1);
+        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService2>(container, "ServiceType2", null, configurationAction2);
     }
 
     [Fact]
@@ -456,6 +518,14 @@ public sealed class AutofacServiceExtensionsTests
         }
     }
 
+    public class StatefulService2 : StatefulServiceBase
+    {
+        public StatefulService2(StatefulServiceContext serviceContext, IStateProviderReplica2 stateProviderReplica)
+            : base(serviceContext, stateProviderReplica)
+        {
+        }
+    }
+
     public sealed class SealedStatefulService : StatefulServiceBase
     {
         public SealedStatefulService(StatefulServiceContext serviceContext, IStateProviderReplica2 stateProviderReplica)
@@ -475,6 +545,14 @@ public sealed class AutofacServiceExtensionsTests
     public class StatelessService1 : StatelessService
     {
         public StatelessService1(StatelessServiceContext serviceContext)
+            : base(serviceContext)
+        {
+        }
+    }
+
+    public class StatelessService2 : StatelessService
+    {
+        public StatelessService2(StatelessServiceContext serviceContext)
             : base(serviceContext)
         {
         }

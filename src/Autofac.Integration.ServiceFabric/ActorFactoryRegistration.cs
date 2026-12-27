@@ -55,26 +55,15 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
         Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory = null,
         IActorStateProvider? stateProvider = null,
         ActorServiceSettings? settings = null,
-        object? lifetimeScopeTag = null)
+        object? lifetimeScopeTag = null,
+        Action<ContainerBuilder>? configurationAction = null)
         where TActor : ActorBase
     {
         ActorRuntime.RegisterActorAsync<TActor>((context, actorTypeInfo) =>
         {
             ActorBase ActorFactory(ActorService actorService, ActorId actorId)
             {
-                var tag = lifetimeScopeTag ?? Constants.DefaultLifetimeScopeTag;
-                var serviceScope = lifetimeScope.BeginLifetimeScope(tag, builder =>
-                {
-                    builder.RegisterInstance(context)
-                        .As<StatefulServiceContext>()
-                        .As<ServiceContext>();
-                    builder.RegisterInstance(actorService)
-                        .As<ActorService>();
-                    builder.RegisterInstance(actorId)
-                        .As<ActorId>();
-
-                    ConfigurationAction(builder);
-                });
+                var serviceScope = BeginActorScope(lifetimeScope, context, actorService, actorId, lifetimeScopeTag, configurationAction);
 
                 return ServiceScopeResolver.ResolveOrDispose<TActor>(serviceScope, ConstructorExceptionCallback);
             }
@@ -88,5 +77,39 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
                 new TypedParameter(typeof(IStateProvider), stateProvider),
                 new TypedParameter(typeof(ActorServiceSettings), settings));
         }).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Begins the lifetime scope that hosts one actor instance.
+    /// </summary>
+    /// <param name="lifetimeScope">The parent of the new lifetime scope.</param>
+    /// <param name="context">The context of the actor service.</param>
+    /// <param name="actorService">The actor service hosting the actor.</param>
+    /// <param name="actorId">The identity of the actor.</param>
+    /// <param name="lifetimeScopeTag">The tag applied to the new lifetime scope.</param>
+    /// <param name="configurationAction">Callback invoked after <see cref="ConfigurationAction"/>.</param>
+    /// <returns>The new lifetime scope.</returns>
+    internal ILifetimeScope BeginActorScope(
+        ILifetimeScope lifetimeScope,
+        StatefulServiceContext context,
+        ActorService actorService,
+        ActorId actorId,
+        object? lifetimeScopeTag,
+        Action<ContainerBuilder>? configurationAction)
+    {
+        var tag = lifetimeScopeTag ?? Constants.DefaultLifetimeScopeTag;
+        return lifetimeScope.BeginLifetimeScope(tag, builder =>
+        {
+            builder.RegisterInstance(context)
+                .As<StatefulServiceContext>()
+                .As<ServiceContext>();
+            builder.RegisterInstance(actorService)
+                .As<ActorService>();
+            builder.RegisterInstance(actorId)
+                .As<ActorId>();
+
+            ConfigurationAction(builder);
+            configurationAction?.Invoke(builder);
+        });
     }
 }

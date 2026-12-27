@@ -17,6 +17,10 @@ public static class AutofacServiceExtensions
     /// <param name="builder">The container builder.</param>
     /// <param name="serviceTypeName">ServiceTypeName as provided in service manifest.</param>
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateful service is hosted.</param>
+    /// <param name="configurationAction">
+    /// Callback invoked while configuring the lifetime scope for each instance of this stateful service, after the
+    /// configuration action passed to <see cref="RegistrationExtensions.RegisterServiceFabricSupport"/>.
+    /// </param>
     /// <typeparam name="TService">The type of the stateful service to register.</typeparam>
     /// <returns>A registration builder allowing further configuration of the component.</returns>
     /// <exception cref="ArgumentException">Thrown when <typeparamref name="TService"/> is not a valid service type.</exception>
@@ -25,14 +29,15 @@ public static class AutofacServiceExtensions
         RegisterStatefulService<TService>(
             this ContainerBuilder builder,
             string serviceTypeName,
-            object? lifetimeScopeTag = null)
+            object? lifetimeScopeTag = null,
+            Action<ContainerBuilder>? configurationAction = null)
         where TService : StatefulServiceBase
     {
         var registration = RegisterServiceWithContainer<TService>(builder, serviceTypeName, lifetimeScopeTag);
 
         builder.RegisterBuildCallback(l =>
             l.Resolve<IStatefulServiceFactoryRegistration>()
-                .RegisterStatefulServiceFactory<TService>(l, serviceTypeName, lifetimeScopeTag));
+                .RegisterStatefulServiceFactory<TService>(l, serviceTypeName, lifetimeScopeTag, configurationAction));
 
         return registration;
     }
@@ -43,6 +48,10 @@ public static class AutofacServiceExtensions
     /// <param name="builder">The container builder.</param>
     /// <param name="serviceTypeName">ServiceTypeName as provided in service manifest.</param>
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateless service is hosted.</param>
+    /// <param name="configurationAction">
+    /// Callback invoked while configuring the lifetime scope for each instance of this stateless service, after the
+    /// configuration action passed to <see cref="RegistrationExtensions.RegisterServiceFabricSupport"/>.
+    /// </param>
     /// <typeparam name="TService">The type of the stateless service to register.</typeparam>
     /// <returns>A registration builder allowing further configuration of the component.</returns>
     /// <exception cref="ArgumentException">Thrown when <typeparamref name="TService"/> is not a valid service type.</exception>
@@ -51,14 +60,15 @@ public static class AutofacServiceExtensions
         RegisterStatelessService<TService>(
             this ContainerBuilder builder,
             string serviceTypeName,
-            object? lifetimeScopeTag = null)
+            object? lifetimeScopeTag = null,
+            Action<ContainerBuilder>? configurationAction = null)
         where TService : StatelessService
     {
         var registration = RegisterServiceWithContainer<TService>(builder, serviceTypeName, lifetimeScopeTag);
 
         builder.RegisterBuildCallback(l =>
             l.Resolve<IStatelessServiceFactoryRegistration>()
-                .RegisterStatelessServiceFactory<TService>(l, serviceTypeName, lifetimeScopeTag));
+                .RegisterStatelessServiceFactory<TService>(l, serviceTypeName, lifetimeScopeTag, configurationAction));
 
         return registration;
     }

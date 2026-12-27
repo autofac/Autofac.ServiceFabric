@@ -19,8 +19,14 @@ internal interface IStatelessServiceFactoryRegistration
     /// </param>
     /// <param name="serviceTypeName">ServiceTypeName as provided in service manifest.</param>
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateless service is hosted.</param>
+    /// <param name="configurationAction">
+    /// Callback invoked after the global configuration action while configuring the lifetime scope for this registration.
+    /// </param>
     /// <typeparam name="TService">The type of the stateless service to register.</typeparam>
     void RegisterStatelessServiceFactory<TService>(
-        ILifetimeScope lifetimeScope, string serviceTypeName, object? lifetimeScopeTag = null)
+        ILifetimeScope lifetimeScope,
+        string serviceTypeName,
+        object? lifetimeScopeTag = null,
+        Action<ContainerBuilder>? configurationAction = null)
         where TService : StatelessService;
 }

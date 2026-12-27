@@ -22,6 +22,9 @@ internal interface IActorFactoryRegistration
     /// <param name="stateProvider">State provider to store the state for actor objects.</param>
     /// <param name="settings">Settings to configures behavior of Actor Service.</param>
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the actor service is hosted.</param>
+    /// <param name="configurationAction">
+    /// Callback invoked after the global configuration action while configuring the lifetime scope for this registration.
+    /// </param>
     /// <typeparam name="TActor">The type of the actor to register.</typeparam>
     void RegisterActorFactory<TActor>(
         ILifetimeScope lifetimeScope,
@@ -29,6 +32,7 @@ internal interface IActorFactoryRegistration
         Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory = null,
         IActorStateProvider? stateProvider = null,
         ActorServiceSettings? settings = null,
-        object? lifetimeScopeTag = null)
+        object? lifetimeScopeTag = null,
+        Action<ContainerBuilder>? configurationAction = null)
         where TActor : ActorBase;
 }
