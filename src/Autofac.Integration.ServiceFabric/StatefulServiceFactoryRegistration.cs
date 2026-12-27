@@ -49,22 +49,43 @@ internal sealed class StatefulServiceFactoryRegistration : IStatefulServiceFacto
 
     /// <inheritdoc />
     public void RegisterStatefulServiceFactory<TService>(
-        ILifetimeScope lifetimeScope, string serviceTypeName, object? lifetimeScopeTag = null)
+        ILifetimeScope lifetimeScope,
+        string serviceTypeName,
+        object? lifetimeScopeTag = null,
+        Action<ContainerBuilder>? configurationAction = null)
         where TService : StatefulServiceBase
     {
         ServiceRuntime.RegisterServiceAsync(serviceTypeName, context =>
         {
-            var tag = lifetimeScopeTag ?? Constants.DefaultLifetimeScopeTag;
-            var serviceScope = lifetimeScope.BeginLifetimeScope(tag, builder =>
-            {
-                builder.RegisterInstance(context)
-                    .As<StatefulServiceContext>()
-                    .As<ServiceContext>();
-
-                ConfigurationAction(builder);
-            });
+            var serviceScope = BeginServiceScope(lifetimeScope, context, lifetimeScopeTag, configurationAction);
 
             return ServiceScopeResolver.ResolveOrDispose<TService>(serviceScope, ConstructorExceptionCallback);
         }).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Begins the lifetime scope that hosts one instance of a stateful service.
+    /// </summary>
+    /// <param name="lifetimeScope">The parent of the new lifetime scope.</param>
+    /// <param name="context">The context of the service instance.</param>
+    /// <param name="lifetimeScopeTag">The tag applied to the new lifetime scope.</param>
+    /// <param name="configurationAction">Callback invoked after <see cref="ConfigurationAction"/>.</param>
+    /// <returns>The new lifetime scope.</returns>
+    internal ILifetimeScope BeginServiceScope(
+        ILifetimeScope lifetimeScope,
+        StatefulServiceContext context,
+        object? lifetimeScopeTag,
+        Action<ContainerBuilder>? configurationAction)
+    {
+        var tag = lifetimeScopeTag ?? Constants.DefaultLifetimeScopeTag;
+        return lifetimeScope.BeginLifetimeScope(tag, builder =>
+        {
+            builder.RegisterInstance(context)
+                .As<StatefulServiceContext>()
+                .As<ServiceContext>();
+
+            ConfigurationAction(builder);
+            configurationAction?.Invoke(builder);
+        });
     }
 }

@@ -36,6 +36,20 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
+    public void RegisterActor_ConfigurationAction()
+    {
+        var builder = new ContainerBuilder();
+        Action<ContainerBuilder> configurationAction = _ => { };
+        builder.RegisterActor<Actor1>(configurationAction: configurationAction);
+        var factoryMock = Substitute.For<IActorFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, null, configurationAction);
+    }
+
+    [Fact]
     public void RegisterActor_DefaultArguments()
     {
         var builder = new ContainerBuilder();
@@ -117,6 +131,23 @@ public sealed class AutofacActorExtensionsTests
 
         container.AssertRegistered<Actor1>();
         factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, LifetimeScopeTag);
+    }
+
+    [Fact]
+    public void RegisterActor_MultipleRegistrationsWithConfigurationActions()
+    {
+        var builder = new ContainerBuilder();
+        Action<ContainerBuilder> configurationAction1 = _ => { };
+        Action<ContainerBuilder> configurationAction2 = _ => { };
+        builder.RegisterActor<Actor1>(configurationAction: configurationAction1);
+        builder.RegisterActor<Actor2>(configurationAction: configurationAction2);
+        var factoryMock = Substitute.For<IActorFactoryRegistration>();
+        builder.RegisterInstance(factoryMock);
+
+        var container = builder.Build();
+
+        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, null, configurationAction1);
+        factoryMock.Received(1).RegisterActorFactory<Actor2>(container, typeof(ActorService), null, null, null, null, configurationAction2);
     }
 
     [Fact]
@@ -267,6 +298,14 @@ public sealed class AutofacActorExtensionsTests
     public class Actor1 : Actor
     {
         public Actor1(ActorService actorService, ActorId actorId)
+            : base(actorService, actorId)
+        {
+        }
+    }
+
+    public class Actor2 : Actor
+    {
+        public Actor2(ActorService actorService, ActorId actorId)
             : base(actorService, actorId)
         {
         }

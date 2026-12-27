@@ -20,6 +20,10 @@ public static class AutofacActorExtensions
     /// <param name="stateProvider">State provider to store the state for actor objects.</param>
     /// <param name="settings">Settings to configures behavior of Actor Service.</param>
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the actor service is hosted.</param>
+    /// <param name="configurationAction">
+    /// Callback invoked while configuring the lifetime scope for each instance of this actor, after the
+    /// configuration action passed to <see cref="RegistrationExtensions.RegisterServiceFabricSupport"/>.
+    /// </param>
     /// <typeparam name="TActor">The type of the actor to register.</typeparam>
     /// <returns>A registration builder allowing further configuration of the component.</returns>
     /// <exception cref="ArgumentException">Thrown when <typeparamref name="TActor"/> is not a valid actor type.</exception>
@@ -31,7 +35,8 @@ public static class AutofacActorExtensions
             Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory = null,
             IActorStateProvider? stateProvider = null,
             ActorServiceSettings? settings = null,
-            object? lifetimeScopeTag = null)
+            object? lifetimeScopeTag = null,
+            Action<ContainerBuilder>? configurationAction = null)
         where TActor : ActorBase
     {
         if (builder == null)
@@ -66,7 +71,7 @@ public static class AutofacActorExtensions
 
         builder.RegisterBuildCallback(
             l => l.Resolve<IActorFactoryRegistration>().RegisterActorFactory<TActor>(
-                l, actorServiceType, stateManagerFactory, stateProvider, settings, lifetimeScopeTag));
+                l, actorServiceType, stateManagerFactory, stateProvider, settings, lifetimeScopeTag, configurationAction));
 
         return registration;
     }
