@@ -57,6 +57,22 @@ public sealed class ActorFactoryRegistrationTests
         Assert.Same(actorId, scope.Resolve<ActorId>());
     }
 
+    [Fact]
+    public void BeginActorScope_LifetimeScopeTag()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterServiceFabricSupport();
+        using var container = builder.Build();
+        var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
+        var context = CreateContext();
+
+        using var tagged = factoryRegistration.BeginActorScope(container, context, CreateActorService(context), new ActorId(1), "custom", null);
+        using var untagged = factoryRegistration.BeginActorScope(container, context, CreateActorService(context), new ActorId(1), null, null);
+
+        Assert.Equal("custom", tagged.Tag);
+        Assert.Equal("ServiceFabric", untagged.Tag);
+    }
+
     private static ActorService CreateActorService(StatefulServiceContext context)
     {
         return new ActorService(

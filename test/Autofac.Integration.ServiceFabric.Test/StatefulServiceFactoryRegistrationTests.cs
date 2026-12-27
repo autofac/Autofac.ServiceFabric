@@ -47,6 +47,22 @@ public sealed class StatefulServiceFactoryRegistrationTests
         Assert.Same(context, scope.Resolve<ServiceContext>());
     }
 
+    [Fact]
+    public void BeginServiceScope_LifetimeScopeTag()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterServiceFabricSupport();
+        using var container = builder.Build();
+        var factoryRegistration = (StatefulServiceFactoryRegistration)container.Resolve<IStatefulServiceFactoryRegistration>();
+        var context = CreateContext();
+
+        using var tagged = factoryRegistration.BeginServiceScope(container, context, "custom", null);
+        using var untagged = factoryRegistration.BeginServiceScope(container, context, null, null);
+
+        Assert.Equal("custom", tagged.Tag);
+        Assert.Equal("ServiceFabric", untagged.Tag);
+    }
+
     private static StatefulServiceContext CreateContext()
     {
         var nodeContext = new NodeContext("node", new NodeId(BigInteger.One, BigInteger.One), BigInteger.One, "nodeType", "localhost");
