@@ -73,6 +73,21 @@ public sealed class ActorFactoryRegistrationTests
         Assert.Equal("ServiceFabric", untagged.Tag);
     }
 
+    [Fact]
+    public void CreateActorServiceFactory_StateProvider()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterServiceFabricSupport();
+        using var container = builder.Build();
+        var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
+        var stateProvider = Substitute.For<IActorStateProvider>();
+
+        var factory = factoryRegistration.CreateActorServiceFactory<TestActor>(container, typeof(ActorService), null, stateProvider, null, null, null);
+        var actorService = factory(CreateContext(), ActorTypeInformation.Get(typeof(TestActor)));
+
+        Assert.Same(stateProvider, actorService.StateProvider);
+    }
+
     private static ActorService CreateActorService(StatefulServiceContext context)
     {
         return new ActorService(
