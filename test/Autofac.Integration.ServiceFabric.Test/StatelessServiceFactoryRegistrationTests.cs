@@ -13,7 +13,7 @@ public sealed class StatelessServiceFactoryRegistrationTests
     {
         var invocations = new List<string>();
         var builder = new ContainerBuilder();
-        builder.RegisterServiceFabricSupport(configurationAction: _ => invocations.Add("global"));
+        builder.RegisterServiceFabricSupport(options => options.ConfigureScope = _ => invocations.Add("global"));
         using var container = builder.Build();
         var factoryRegistration = (StatelessServiceFactoryRegistration)container.Resolve<IStatelessServiceFactoryRegistration>();
 
@@ -36,7 +36,7 @@ public sealed class StatelessServiceFactoryRegistrationTests
     {
         var invocations = new List<string>();
         var builder = new ContainerBuilder();
-        builder.RegisterServiceFabricSupport(configurationAction: _ => invocations.Add("global"));
+        builder.RegisterServiceFabricSupport(options => options.ConfigureScope = _ => invocations.Add("global"));
         using var container = builder.Build();
         var factoryRegistration = (StatelessServiceFactoryRegistration)container.Resolve<IStatelessServiceFactoryRegistration>();
         var context = CreateContext();

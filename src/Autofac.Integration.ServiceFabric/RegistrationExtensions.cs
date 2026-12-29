@@ -20,32 +20,41 @@ public static class RegistrationExtensions
     /// <summary>
     /// Adds the core services required by the Service Fabric integration.
     /// </summary>
-    /// <param name="builder">The container builder to register the services with.</param>
-    /// <param name="constructorExceptionCallback">
-    /// Callback will be invoked if an exception is thrown during resolving. The
-    /// <see cref="ILifetimeScope"/> that was created for the service is passed to the
-    /// callback so dependencies (a logger, for example) can be resolved from it. The
-    /// scope is disposed after the callback completes.
+    /// <param name="builder">
+    /// The container builder to register the services with.
     /// </param>
-    /// <param name="configurationAction">Callback will be invoked while configuring the lifetime scope for a service.</param>
+    /// <param name="configure">
+    /// Callback that sets the integration's options.
+    /// </param>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="builder"/> is <see langword="null"/>.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// The method can be called more than once. Every <paramref name="configure"/> callback runs, in
+    /// the order they were passed, against the same <see cref="ServiceFabricOptions"/>.
+    /// </para>
+    /// </remarks>
     public static void RegisterServiceFabricSupport(
         this ContainerBuilder builder,
-        Action<ILifetimeScope, Exception>? constructorExceptionCallback = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        Action<ServiceFabricOptions>? configure = null)
     {
         if (builder == null)
         {
             throw new ArgumentNullException(nameof(builder));
         }
 
-        if (builder.Properties.ContainsKey(MetadataKey))
+        if (!builder.Properties.TryGetValue(MetadataKey, out var value) || value is not List<Action<ServiceFabricOptions>> configureActions)
         {
-            return;
+            configureActions = [];
+            builder.Properties[MetadataKey] = configureActions;
+            builder.AddInternalRegistrations(configureActions);
         }
 
-        builder.AddInternalRegistrations(constructorExceptionCallback, configurationAction);
-
-        builder.Properties.Add(MetadataKey, true);
+        if (configure != null)
+        {
+            configureActions.Add(configure);
+        }
     }
 
     /// <summary>
@@ -143,11 +152,23 @@ public static class RegistrationExtensions
 
     private static void AddInternalRegistrations(
         this ContainerBuilder builder,
-        Action<ILifetimeScope, Exception>? constructorExceptionCallback = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        List<Action<ServiceFabricOptions>> configureActions)
     {
-        var exceptionCallback = constructorExceptionCallback ?? ((_, _) => { });
-        var configurationCallback = configurationAction ?? (_ => { });
+        // Read on first resolve, during the container's build callbacks, so every
+        // RegisterServiceFabricSupport call has been made by then.
+        var options = new Lazy<ServiceFabricOptions>(() =>
+        {
+            var result = new ServiceFabricOptions();
+            foreach (var configure in configureActions)
+            {
+                configure(result);
+            }
+
+            return result;
+        });
+
+        Action<ILifetimeScope, Exception> ExceptionCallback() => options.Value.OnConstructorException ?? ((_, _) => { });
+        Action<ContainerBuilder> ConfigurationCallback() => options.Value.ConfigureScope ?? (_ => { });
 
         builder.RegisterType<ActorInterceptor>()
             .InstancePerLifetimeScope();
@@ -155,22 +176,16 @@ public static class RegistrationExtensions
         builder.RegisterType<ServiceInterceptor>()
             .InstancePerLifetimeScope();
 
-        builder.RegisterType<ActorFactoryRegistration>()
+        builder.Register(_ => new ActorFactoryRegistration(ExceptionCallback(), ConfigurationCallback()))
             .As<IActorFactoryRegistration>()
-            .WithParameter(TypedParameter.From(exceptionCallback))
-            .WithParameter(TypedParameter.From(configurationCallback))
             .SingleInstance();
 
-        builder.RegisterType<StatelessServiceFactoryRegistration>()
+        builder.Register(_ => new StatelessServiceFactoryRegistration(ExceptionCallback(), ConfigurationCallback()))
             .As<IStatelessServiceFactoryRegistration>()
-            .WithParameter(TypedParameter.From(exceptionCallback))
-            .WithParameter(TypedParameter.From(configurationCallback))
             .SingleInstance();
 
-        builder.RegisterType<StatefulServiceFactoryRegistration>()
+        builder.Register(_ => new StatefulServiceFactoryRegistration(ExceptionCallback(), ConfigurationCallback()))
             .As<IStatefulServiceFactoryRegistration>()
-            .WithParameter(TypedParameter.From(exceptionCallback))
-            .WithParameter(TypedParameter.From(configurationCallback))
             .SingleInstance();
 
         builder.RegisterType<ActorService>()

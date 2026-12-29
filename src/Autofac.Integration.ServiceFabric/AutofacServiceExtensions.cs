@@ -19,7 +19,7 @@ public static class AutofacServiceExtensions
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateful service is hosted.</param>
     /// <param name="configurationAction">
     /// Callback invoked while configuring the lifetime scope for each instance of this stateful service, after the
-    /// configuration action passed to <see cref="RegistrationExtensions.RegisterServiceFabricSupport"/>.
+    /// <see cref="ServiceFabricOptions.ConfigureScope"/>.
     /// </param>
     /// <typeparam name="TService">The type of the stateful service to register.</typeparam>
     /// <returns>A registration builder allowing further configuration of the component.</returns>
@@ -50,7 +50,7 @@ public static class AutofacServiceExtensions
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateless service is hosted.</param>
     /// <param name="configurationAction">
     /// Callback invoked while configuring the lifetime scope for each instance of this stateless service, after the
-    /// configuration action passed to <see cref="RegistrationExtensions.RegisterServiceFabricSupport"/>.
+    /// <see cref="ServiceFabricOptions.ConfigureScope"/>.
     /// </param>
     /// <typeparam name="TService">The type of the stateless service to register.</typeparam>
     /// <returns>A registration builder allowing further configuration of the component.</returns>
