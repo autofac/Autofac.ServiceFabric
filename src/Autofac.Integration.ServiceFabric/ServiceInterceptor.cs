@@ -34,7 +34,7 @@ internal sealed class ServiceInterceptor : IInterceptor
 
         if (methodName == "OnCloseAsync" || methodName == "OnAbort")
         {
-            _lifetimeScope.Dispose();
+            invocation.DisposeScopeOnCompletion(_lifetimeScope);
         }
     }
 }

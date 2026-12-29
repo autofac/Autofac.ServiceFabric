@@ -32,7 +32,7 @@ internal sealed class ActorInterceptor : IInterceptor
 
         if (invocation.Method.Name == "OnDeactivateAsync")
         {
-            _lifetimeScope.Dispose();
+            invocation.DisposeScopeOnCompletion(_lifetimeScope);
         }
     }
 }
