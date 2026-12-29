@@ -8,6 +8,33 @@ namespace Autofac.Integration.ServiceFabric.Test;
 
 public sealed class ServiceInterceptorTests
 {
+    [Fact]
+    public async Task Intercept_IncompleteCloseTask()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterType<DisposeTracker>().InstancePerLifetimeScope();
+        using var container = builder.Build();
+        var lifetimeScope = container.BeginLifetimeScope();
+        var tracker = lifetimeScope.Resolve<DisposeTracker>();
+
+        var method = Substitute.For<MethodInfo>();
+        method.Name.Returns("OnCloseAsync");
+
+        var close = new TaskCompletionSource();
+        var invocation = Substitute.For<IInvocation>();
+        invocation.Method.Returns(method);
+        invocation.ReturnValue = close.Task;
+
+        var interceptor = new ServiceInterceptor(lifetimeScope);
+
+        interceptor.Intercept(invocation);
+
+        Assert.False(tracker.IsDisposed);
+        close.SetResult();
+        await (Task)invocation.ReturnValue;
+        Assert.True(tracker.IsDisposed);
+    }
+
     [Theory]
     [InlineData("OnCloseAsync")]
     [InlineData("OnAbort")]
