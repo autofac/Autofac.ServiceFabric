@@ -95,6 +95,7 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
     /// <returns>
     /// The actor service factory.
     /// </returns>
+    [ExcludeFromCodeCoverage]
     internal Func<StatefulServiceContext, ActorTypeInformation, ActorService> CreateActorServiceFactory<TActor>(
         ILifetimeScope lifetimeScope,
         Type actorServiceType,
