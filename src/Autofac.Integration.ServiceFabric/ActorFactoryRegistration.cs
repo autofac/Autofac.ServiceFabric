@@ -59,7 +59,54 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
         Action<ContainerBuilder>? configurationAction = null)
         where TActor : ActorBase
     {
-        ActorRuntime.RegisterActorAsync<TActor>((context, actorTypeInfo) =>
+        ActorRuntime.RegisterActorAsync<TActor>(
+            CreateActorServiceFactory<TActor>(lifetimeScope, actorServiceType, stateManagerFactory, stateProvider, settings, lifetimeScopeTag, configurationAction))
+            .GetAwaiter()
+            .GetResult();
+    }
+
+    /// <summary>
+    /// Creates the factory the actor runtime calls for each actor service replica.
+    /// </summary>
+    /// <typeparam name="TActor">
+    /// The type of actor the service hosts.
+    /// </typeparam>
+    /// <param name="lifetimeScope">
+    /// The lifetime scope that resolves the actor service.
+    /// </param>
+    /// <param name="actorServiceType">
+    /// The type of actor service to resolve.
+    /// </param>
+    /// <param name="stateManagerFactory">
+    /// The factory that creates each actor's state manager.
+    /// </param>
+    /// <param name="stateProvider">
+    /// The state provider for the actor service.
+    /// </param>
+    /// <param name="settings">
+    /// The settings for the actor service.
+    /// </param>
+    /// <param name="lifetimeScopeTag">
+    /// The tag applied to each actor's lifetime scope.
+    /// </param>
+    /// <param name="configurationAction">
+    /// Callback invoked while configuring each actor's lifetime scope.
+    /// </param>
+    /// <returns>
+    /// The actor service factory.
+    /// </returns>
+    [ExcludeFromCodeCoverage]
+    internal Func<StatefulServiceContext, ActorTypeInformation, ActorService> CreateActorServiceFactory<TActor>(
+        ILifetimeScope lifetimeScope,
+        Type actorServiceType,
+        Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory,
+        IActorStateProvider? stateProvider,
+        ActorServiceSettings? settings,
+        object? lifetimeScopeTag,
+        Action<ContainerBuilder>? configurationAction)
+        where TActor : ActorBase
+    {
+        return (context, actorTypeInfo) =>
         {
             ActorBase ActorFactory(ActorService actorService, ActorId actorId)
             {
@@ -74,9 +121,9 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
                 new TypedParameter(typeof(ActorTypeInformation), actorTypeInfo),
                 new TypedParameter(typeof(Func<ActorService, ActorId, ActorBase>), (Func<ActorService, ActorId, ActorBase>)ActorFactory),
                 new TypedParameter(typeof(Func<ActorBase, IActorStateProvider, IActorStateManager>), stateManagerFactory),
-                new TypedParameter(typeof(IStateProvider), stateProvider),
+                new TypedParameter(typeof(IActorStateProvider), stateProvider),
                 new TypedParameter(typeof(ActorServiceSettings), settings));
-        }).GetAwaiter().GetResult();
+        };
     }
 
     /// <summary>
