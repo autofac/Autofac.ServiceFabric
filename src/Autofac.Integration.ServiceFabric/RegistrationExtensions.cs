@@ -49,6 +49,51 @@ public static class RegistrationExtensions
     }
 
     /// <summary>
+    /// Shares one instance of the component within each Service Fabric service or actor lifetime scope.
+    /// </summary>
+    /// <typeparam name="TLimit">
+    /// Registration limit type.
+    /// </typeparam>
+    /// <typeparam name="TActivatorData">
+    /// Activator data type.
+    /// </typeparam>
+    /// <typeparam name="TStyle">
+    /// Registration style.
+    /// </typeparam>
+    /// <param name="registration">
+    /// The registration to configure.
+    /// </param>
+    /// <param name="lifetimeScopeTags">
+    /// Additional tags to match, such as a <c>lifetimeScopeTag</c> passed when registering a service or actor.
+    /// </param>
+    /// <returns>
+    /// A registration builder allowing further configuration of the component.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="registration"/> is <see langword="null"/>.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// Use this for components that depend on <see cref="System.Fabric.ServiceContext"/>, which is only
+    /// registered in the service or actor scope. Each actor gets its own scope, so actors do not share
+    /// instances with each other.
+    /// </para>
+    /// </remarks>
+    public static IRegistrationBuilder<TLimit, TActivatorData, TStyle>
+        InstancePerServiceContext<TLimit, TActivatorData, TStyle>(
+            this IRegistrationBuilder<TLimit, TActivatorData, TStyle> registration,
+            params object[] lifetimeScopeTags)
+    {
+        if (registration == null)
+        {
+            throw new ArgumentNullException(nameof(registration));
+        }
+
+        var tags = new object[] { Constants.DefaultLifetimeScopeTag }.Concat(lifetimeScopeTags).ToArray();
+        return registration.InstancePerMatchingLifetimeScope(tags);
+    }
+
+    /// <summary>
     /// Registers a service with class interception enabled, scoped to the service root lifetime.
     /// </summary>
     /// <param name="builder">The container builder to register the services with.</param>
