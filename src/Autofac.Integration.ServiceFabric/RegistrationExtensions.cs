@@ -75,8 +75,8 @@ public static class RegistrationExtensions
     /// <remarks>
     /// <para>
     /// Use this for components that depend on <see cref="System.Fabric.ServiceContext"/>, which is only
-    /// registered in the service or actor scope. Each actor gets its own scope, so actors do not share
-    /// instances with each other.
+    /// registered in the service or actor scope. Each actor currently gets its own scope, but don't
+    /// rely on actors not sharing instances: a future major version shares them within each replica.
     /// </para>
     /// </remarks>
     public static IRegistrationBuilder<TLimit, TActivatorData, TStyle>
