@@ -117,7 +117,9 @@ function Assert-Condition {
 }
 
 function Get-ProbeEvent {
-    Invoke-RestMethod -Uri "$WebEndpoint/events"
+    # Invoke-RestMethod writes a JSON array as one object; emitting the variable unrolls it.
+    $events = Invoke-RestMethod -Uri "$WebEndpoint/events"
+    $events
 }
 
 function Restart-ServiceReplica {
