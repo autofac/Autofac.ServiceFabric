@@ -82,7 +82,7 @@ public sealed class ActorFactoryRegistrationTests
         var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
         var stateProvider = Substitute.For<IActorStateProvider>();
 
-        var factory = factoryRegistration.CreateActorServiceFactory<TestActor>(container, typeof(ActorService), null, stateProvider, null, null, null);
+        var factory = factoryRegistration.CreateActorServiceFactory<TestActor>(container, new ActorRegistration(typeof(ActorService), null, stateProvider, null, null, null));
         var actorService = factory(CreateContext(), ActorTypeInformation.Get(typeof(TestActor)));
 
         Assert.Same(stateProvider, actorService.StateProvider);

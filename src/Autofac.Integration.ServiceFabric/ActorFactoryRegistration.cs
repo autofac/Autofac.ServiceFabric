@@ -8,7 +8,7 @@ using Microsoft.ServiceFabric.Actors.Runtime;
 namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
-/// Default implementation of <see cref="IActorFactoryRegistration"/>.
+/// Registers actor types with the Service Fabric runtime. See <see cref="IActorFactoryRegistration"/>.
 /// </summary>
 // ReSharper disable once ClassNeverInstantiated.Global
 [SuppressMessage("Microsoft.Performance", "CA1812", Justification = "Instantiated at runtime via dependency injection")]
@@ -49,24 +49,20 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
     }
 
     /// <inheritdoc />
-    public void RegisterActorFactory<TActor>(
+    [ExcludeFromCodeCoverage]
+    public Task RegisterActorFactoryAsync<TActor>(
         ILifetimeScope lifetimeScope,
-        Type actorServiceType,
-        Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory = null,
-        IActorStateProvider? stateProvider = null,
-        ActorServiceSettings? settings = null,
-        object? lifetimeScopeTag = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        ActorRegistration registration,
+        CancellationToken cancellationToken)
         where TActor : ActorBase
     {
-        ActorRuntime.RegisterActorAsync<TActor>(
-            CreateActorServiceFactory<TActor>(lifetimeScope, actorServiceType, stateManagerFactory, stateProvider, settings, lifetimeScopeTag, configurationAction))
-            .GetAwaiter()
-            .GetResult();
+        return ActorRuntime.RegisterActorAsync<TActor>(
+            CreateActorServiceFactory<TActor>(lifetimeScope, registration),
+            cancellationToken: cancellationToken);
     }
 
     /// <summary>
-    /// Creates the factory the actor runtime calls for each actor service replica.
+    /// Creates the factory the Service Fabric actor runtime calls for each actor service replica.
     /// </summary>
     /// <typeparam name="TActor">
     /// The type of actor the service hosts.
@@ -74,23 +70,8 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
     /// <param name="lifetimeScope">
     /// The lifetime scope that resolves the actor service.
     /// </param>
-    /// <param name="actorServiceType">
-    /// The type of actor service to resolve.
-    /// </param>
-    /// <param name="stateManagerFactory">
-    /// The factory that creates each actor's state manager.
-    /// </param>
-    /// <param name="stateProvider">
-    /// The state provider for the actor service.
-    /// </param>
-    /// <param name="settings">
-    /// The settings for the actor service.
-    /// </param>
-    /// <param name="lifetimeScopeTag">
-    /// The tag applied to each actor's lifetime scope.
-    /// </param>
-    /// <param name="configurationAction">
-    /// Callback invoked while configuring each actor's lifetime scope.
+    /// <param name="registration">
+    /// The arguments passed to <see cref="AutofacActorExtensions.RegisterActor{TActor}"/>.
     /// </param>
     /// <returns>
     /// The actor service factory.
@@ -98,31 +79,26 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
     [ExcludeFromCodeCoverage]
     internal Func<StatefulServiceContext, ActorTypeInformation, ActorService> CreateActorServiceFactory<TActor>(
         ILifetimeScope lifetimeScope,
-        Type actorServiceType,
-        Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory,
-        IActorStateProvider? stateProvider,
-        ActorServiceSettings? settings,
-        object? lifetimeScopeTag,
-        Action<ContainerBuilder>? configurationAction)
+        ActorRegistration registration)
         where TActor : ActorBase
     {
         return (context, actorTypeInfo) =>
         {
             ActorBase ActorFactory(ActorService actorService, ActorId actorId)
             {
-                var serviceScope = BeginActorScope(lifetimeScope, context, actorService, actorId, lifetimeScopeTag, configurationAction);
+                var serviceScope = BeginActorScope(lifetimeScope, context, actorService, actorId, registration.LifetimeScopeTag, registration.ConfigurationAction);
 
                 return ServiceScopeResolver.ResolveOrDispose<TActor>(serviceScope, ConstructorExceptionCallback);
             }
 
             return (ActorService)lifetimeScope.Resolve(
-                actorServiceType,
+                registration.ActorServiceType,
                 new TypedParameter(typeof(StatefulServiceContext), context),
                 new TypedParameter(typeof(ActorTypeInformation), actorTypeInfo),
                 new TypedParameter(typeof(Func<ActorService, ActorId, ActorBase>), (Func<ActorService, ActorId, ActorBase>)ActorFactory),
-                new TypedParameter(typeof(Func<ActorBase, IActorStateProvider, IActorStateManager>), stateManagerFactory),
-                new TypedParameter(typeof(IActorStateProvider), stateProvider),
-                new TypedParameter(typeof(ActorServiceSettings), settings));
+                new TypedParameter(typeof(Func<ActorBase, IActorStateProvider, IActorStateManager>), registration.StateManagerFactory),
+                new TypedParameter(typeof(IActorStateProvider), registration.StateProvider),
+                new TypedParameter(typeof(ActorServiceSettings), registration.Settings));
         };
     }
 

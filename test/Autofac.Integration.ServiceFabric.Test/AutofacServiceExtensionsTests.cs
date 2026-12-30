@@ -13,7 +13,7 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class AutofacServiceExtensionsTests
 {
     [Fact]
-    public void RegisterStatefulService_CalledFromModuleLoad()
+    public async Task RegisterStatefulService_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
         builder.RegisterModule(new StatefulServiceModule());
@@ -21,13 +21,14 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<StatefulService1>();
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "serviceTypeName", null);
+        await factoryMock.Received(1).RegisterStatefulServiceFactoryAsync<StatefulService1>(container, "serviceTypeName", null, null, token);
     }
 
     [Fact]
-    public void RegisterStatefulService_ConfigurationAction()
+    public async Task RegisterStatefulService_ConfigurationAction()
     {
         var builder = new ContainerBuilder();
         Action<ContainerBuilder> configurationAction = _ => { };
@@ -36,12 +37,13 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", null, configurationAction);
+        await factoryMock.Received(1).RegisterStatefulServiceFactoryAsync<StatefulService1>(container, "ServiceType", null, configurationAction, token);
     }
 
     [Fact]
-    public void RegisterStatefulService_DefaultArguments()
+    public async Task RegisterStatefulService_DefaultArguments()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatefulService<StatefulService1>("ServiceType");
@@ -49,8 +51,9 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", null);
+        await factoryMock.Received(1).RegisterStatefulServiceFactoryAsync<StatefulService1>(container, "ServiceType", null, null, token);
     }
 
     [Fact]
@@ -121,7 +124,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatefulService_LifetimeScopeTagFactoryCallback()
+    public async Task RegisterStatefulService_LifetimeScopeTagFactoryCallback()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "CustomTag";
@@ -130,13 +133,14 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<StatefulService1>();
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType", LifetimeScopeTag);
+        await factoryMock.Received(1).RegisterStatefulServiceFactoryAsync<StatefulService1>(container, "ServiceType", LifetimeScopeTag, null, token);
     }
 
     [Fact]
-    public void RegisterStatefulService_MultipleRegistrationsWithConfigurationActions()
+    public async Task RegisterStatefulService_MultipleRegistrationsWithConfigurationActions()
     {
         var builder = new ContainerBuilder();
         Action<ContainerBuilder> configurationAction1 = _ => { };
@@ -147,9 +151,10 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService1>(container, "ServiceType1", null, configurationAction1);
-        factoryMock.Received(1).RegisterStatefulServiceFactory<StatefulService2>(container, "ServiceType2", null, configurationAction2);
+        await factoryMock.Received(1).RegisterStatefulServiceFactoryAsync<StatefulService1>(container, "ServiceType1", null, configurationAction1, token);
+        await factoryMock.Received(1).RegisterStatefulServiceFactoryAsync<StatefulService2>(container, "ServiceType2", null, configurationAction2, token);
     }
 
     [Fact]
@@ -266,7 +271,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessService_CalledFromModuleLoad()
+    public async Task RegisterStatelessService_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
         builder.RegisterModule(new StatelessServiceModule());
@@ -274,13 +279,14 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<StatelessService1>();
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "serviceTypeName", null);
+        await factoryMock.Received(1).RegisterStatelessServiceFactoryAsync<StatelessService1>(container, "serviceTypeName", null, null, token);
     }
 
     [Fact]
-    public void RegisterStatelessService_ConfigurationAction()
+    public async Task RegisterStatelessService_ConfigurationAction()
     {
         var builder = new ContainerBuilder();
         Action<ContainerBuilder> configurationAction = _ => { };
@@ -289,12 +295,13 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType", null, configurationAction);
+        await factoryMock.Received(1).RegisterStatelessServiceFactoryAsync<StatelessService1>(container, "ServiceType", null, configurationAction, token);
     }
 
     [Fact]
-    public void RegisterStatelessService_DefaultArguments()
+    public async Task RegisterStatelessService_DefaultArguments()
     {
         var builder = new ContainerBuilder();
         builder.RegisterStatelessService<StatelessService1>("ServiceType");
@@ -302,8 +309,9 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType", null);
+        await factoryMock.Received(1).RegisterStatelessServiceFactoryAsync<StatelessService1>(container, "ServiceType", null, null, token);
     }
 
     [Fact]
@@ -374,7 +382,7 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
-    public void RegisterStatelessService_LifetimeScopeTagFactoryCallback()
+    public async Task RegisterStatelessService_LifetimeScopeTagFactoryCallback()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "CustomTag";
@@ -383,13 +391,14 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<StatelessService1>();
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType", LifetimeScopeTag);
+        await factoryMock.Received(1).RegisterStatelessServiceFactoryAsync<StatelessService1>(container, "ServiceType", LifetimeScopeTag, null, token);
     }
 
     [Fact]
-    public void RegisterStatelessService_MultipleRegistrationsWithConfigurationActions()
+    public async Task RegisterStatelessService_MultipleRegistrationsWithConfigurationActions()
     {
         var builder = new ContainerBuilder();
         Action<ContainerBuilder> configurationAction1 = _ => { };
@@ -400,9 +409,10 @@ public sealed class AutofacServiceExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService1>(container, "ServiceType1", null, configurationAction1);
-        factoryMock.Received(1).RegisterStatelessServiceFactory<StatelessService2>(container, "ServiceType2", null, configurationAction2);
+        await factoryMock.Received(1).RegisterStatelessServiceFactoryAsync<StatelessService1>(container, "ServiceType1", null, configurationAction1, token);
+        await factoryMock.Received(1).RegisterStatelessServiceFactoryAsync<StatelessService2>(container, "ServiceType2", null, configurationAction2, token);
     }
 
     [Fact]

@@ -22,7 +22,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActor_CalledFromModuleLoad()
+    public async Task RegisterActor_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
         builder.RegisterModule(new ActorModule());
@@ -30,13 +30,14 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, null);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, null), token);
     }
 
     [Fact]
-    public void RegisterActor_ConfigurationAction()
+    public async Task RegisterActor_ConfigurationAction()
     {
         var builder = new ContainerBuilder();
         Action<ContainerBuilder> configurationAction = _ => { };
@@ -45,12 +46,13 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, null, configurationAction);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, configurationAction), token);
     }
 
     [Fact]
-    public void RegisterActor_DefaultArguments()
+    public async Task RegisterActor_DefaultArguments()
     {
         var builder = new ContainerBuilder();
         builder.RegisterActor<Actor1>();
@@ -58,8 +60,9 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, null);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, null), token);
     }
 
     [Fact]
@@ -119,7 +122,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActor_LifetimeScopeTagFactoryCallback()
+    public async Task RegisterActor_LifetimeScopeTagFactoryCallback()
     {
         var builder = new ContainerBuilder();
         const string LifetimeScopeTag = "Tag";
@@ -128,13 +131,14 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, LifetimeScopeTag);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, LifetimeScopeTag, null), token);
     }
 
     [Fact]
-    public void RegisterActor_MultipleRegistrationsWithConfigurationActions()
+    public async Task RegisterActor_MultipleRegistrationsWithConfigurationActions()
     {
         var builder = new ContainerBuilder();
         Action<ContainerBuilder> configurationAction1 = _ => { };
@@ -145,9 +149,10 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, null, null, configurationAction1);
-        factoryMock.Received(1).RegisterActorFactory<Actor2>(container, typeof(ActorService), null, null, null, null, configurationAction2);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, configurationAction1), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor2>(container, Registration(typeof(ActorService), null, null, null, null, configurationAction2), token);
     }
 
     [Fact]
@@ -208,7 +213,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActor_Settings()
+    public async Task RegisterActor_Settings()
     {
         var builder = new ContainerBuilder();
         var settings = new ActorServiceSettings();
@@ -217,9 +222,10 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, null, settings, null);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, settings, null, null), token);
     }
 
     [Fact]
@@ -236,7 +242,7 @@ public sealed class AutofacActorExtensionsTests
     }
 
     [Fact]
-    public void RegisterActor_StateManagerFactory()
+    public async Task RegisterActor_StateManagerFactory()
     {
         var builder = new ContainerBuilder();
 
@@ -246,13 +252,14 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), stateManagerFactory, null, null, null);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), stateManagerFactory, null, null, null, null), token);
     }
 
     [Fact]
-    public void RegisterActor_StateProvider()
+    public async Task RegisterActor_StateProvider()
     {
         var builder = new ContainerBuilder();
         var stateProvider = Substitute.For<IActorStateProvider>();
@@ -261,9 +268,10 @@ public sealed class AutofacActorExtensionsTests
         builder.RegisterInstance(factoryMock);
 
         var container = builder.Build();
+        var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        factoryMock.Received(1).RegisterActorFactory<Actor1>(container, typeof(ActorService), null, stateProvider, null, null);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, stateProvider, null, null, null), token);
     }
 
     [Fact]
@@ -293,6 +301,23 @@ public sealed class AutofacActorExtensionsTests
         using var container = builder.Build();
 
         Assert.Single(container.Resolve<IEnumerable<IActorFactoryRegistration>>().OfType<ActorFactoryRegistration>());
+    }
+
+    private static ActorRegistration Registration(
+        Type actorServiceType,
+        Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory,
+        IActorStateProvider? stateProvider,
+        ActorServiceSettings? settings,
+        object? lifetimeScopeTag,
+        Action<ContainerBuilder>? configurationAction)
+    {
+        return Arg.Is<ActorRegistration>(r =>
+            r.ActorServiceType == actorServiceType &&
+            Equals(r.StateManagerFactory, stateManagerFactory) &&
+            Equals(r.StateProvider, stateProvider) &&
+            Equals(r.Settings, settings) &&
+            Equals(r.LifetimeScopeTag, lifetimeScopeTag) &&
+            Equals(r.ConfigurationAction, configurationAction));
     }
 
     internal class BadActorService

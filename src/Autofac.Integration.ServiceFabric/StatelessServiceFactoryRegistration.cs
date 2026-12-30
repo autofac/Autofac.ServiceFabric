@@ -7,7 +7,7 @@ using Microsoft.ServiceFabric.Services.Runtime;
 namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
-/// Default implementation of <see cref="IStatelessServiceFactoryRegistration"/>.
+/// Registers stateless service types with the Service Fabric runtime. See <see cref="IStatelessServiceFactoryRegistration"/>.
 /// </summary>
 // ReSharper disable once ClassNeverInstantiated.Global
 [SuppressMessage("Microsoft.Performance", "CA1812", Justification = "Instantiated at runtime via dependency injection")]
@@ -48,19 +48,24 @@ internal sealed class StatelessServiceFactoryRegistration : IStatelessServiceFac
     }
 
     /// <inheritdoc />
-    public void RegisterStatelessServiceFactory<TService>(
+    [ExcludeFromCodeCoverage]
+    public Task RegisterStatelessServiceFactoryAsync<TService>(
         ILifetimeScope lifetimeScope,
         string serviceTypeName,
-        object? lifetimeScopeTag = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        object? lifetimeScopeTag,
+        Action<ContainerBuilder>? configurationAction,
+        CancellationToken cancellationToken)
         where TService : StatelessService
     {
-        ServiceRuntime.RegisterServiceAsync(serviceTypeName, context =>
-        {
-            var serviceScope = BeginServiceScope(lifetimeScope, context, lifetimeScopeTag, configurationAction);
+        return ServiceRuntime.RegisterServiceAsync(
+            serviceTypeName,
+            context =>
+            {
+                var serviceScope = BeginServiceScope(lifetimeScope, context, lifetimeScopeTag, configurationAction);
 
-            return ServiceScopeResolver.ResolveOrDispose<TService>(serviceScope, ConstructorExceptionCallback);
-        }).GetAwaiter().GetResult();
+                return ServiceScopeResolver.ResolveOrDispose<TService>(serviceScope, ConstructorExceptionCallback);
+            },
+            cancellationToken: cancellationToken);
     }
 
     /// <summary>

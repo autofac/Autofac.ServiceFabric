@@ -1,38 +1,47 @@
 ﻿// Copyright (c) Autofac Project. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Fabric;
 using Microsoft.ServiceFabric.Actors.Runtime;
 
 namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
-/// Defines a registration for a factory that can create an actor service.
+/// Registers actor types with the Service Fabric runtime, so the runtime creates their actor services and actors from Autofac.
 /// </summary>
+/// <remarks>
+/// <para>
+/// This is registration with the Service Fabric runtime, through
+/// <see cref="ActorRuntime.RegisterActorAsync{TActor}(Func{StatefulServiceContext, ActorTypeInformation, ActorService}, TimeSpan, CancellationToken)"/>,
+/// which maps an actor type to an actor service factory. It is not an Autofac registration.
+/// <see cref="AutofacActorExtensions.RegisterActor{TActor}"/> registers the actor type with Autofac, and
+/// <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> calls this once the container is built.
+/// </para>
+/// </remarks>
 internal interface IActorFactoryRegistration
 {
     /// <summary>
-    /// Registers a factory for creating an actor service.
+    /// Registers an actor service factory with the Service Fabric runtime that resolves <typeparamref name="TActor"/>
+    /// from a new lifetime scope for each actor.
     /// </summary>
     /// <param name="lifetimeScope">
-    /// The root lifetime scope / container serving as the parent from which
-    /// the service lifetime will be created.
+    /// The scope the actor service is resolved from and each actor's lifetime scope begins from, usually the container.
     /// </param>
-    /// <param name="actorServiceType"><see cref="Type"/> of the actor service to create (defaults to <see cref="ActorService"/>).</param>
-    /// <param name="stateManagerFactory">A factory method to create <see cref="IActorStateManager"/>.</param>
-    /// <param name="stateProvider">State provider to store the state for actor objects.</param>
-    /// <param name="settings">Settings to configures behavior of Actor Service.</param>
-    /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the actor service is hosted.</param>
-    /// <param name="configurationAction">
-    /// Callback invoked after the global configuration action while configuring the lifetime scope for this registration.
+    /// <param name="registration">
+    /// The arguments passed to <see cref="AutofacActorExtensions.RegisterActor{TActor}"/>.
     /// </param>
-    /// <typeparam name="TActor">The type of the actor to register.</typeparam>
-    void RegisterActorFactory<TActor>(
+    /// <param name="cancellationToken">
+    /// The token that cancels registration with the Service Fabric runtime.
+    /// </param>
+    /// <typeparam name="TActor">
+    /// The actor type, already registered with Autofac.
+    /// </typeparam>
+    /// <returns>
+    /// A task that completes when the Service Fabric runtime has accepted the factory.
+    /// </returns>
+    Task RegisterActorFactoryAsync<TActor>(
         ILifetimeScope lifetimeScope,
-        Type actorServiceType,
-        Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory = null,
-        IActorStateProvider? stateProvider = null,
-        ActorServiceSettings? settings = null,
-        object? lifetimeScopeTag = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        ActorRegistration registration,
+        CancellationToken cancellationToken)
         where TActor : ActorBase;
 }
