@@ -35,9 +35,9 @@ public static class AutofacServiceExtensions
     {
         var registration = RegisterServiceWithContainer<TService>(builder, serviceTypeName, lifetimeScopeTag);
 
-        builder.RegisterBuildCallback(l =>
-            l.Resolve<IStatefulServiceFactoryRegistration>()
-                .RegisterStatefulServiceFactory<TService>(l, serviceTypeName, lifetimeScopeTag, configurationAction));
+        builder.RegisterInstance(new RuntimeRegistration((scope, cancellationToken) =>
+            scope.Resolve<IStatefulServiceFactoryRegistration>()
+                .RegisterStatefulServiceFactoryAsync<TService>(scope, serviceTypeName, lifetimeScopeTag, configurationAction, cancellationToken)));
 
         return registration;
     }
@@ -66,9 +66,9 @@ public static class AutofacServiceExtensions
     {
         var registration = RegisterServiceWithContainer<TService>(builder, serviceTypeName, lifetimeScopeTag);
 
-        builder.RegisterBuildCallback(l =>
-            l.Resolve<IStatelessServiceFactoryRegistration>()
-                .RegisterStatelessServiceFactory<TService>(l, serviceTypeName, lifetimeScopeTag, configurationAction));
+        builder.RegisterInstance(new RuntimeRegistration((scope, cancellationToken) =>
+            scope.Resolve<IStatelessServiceFactoryRegistration>()
+                .RegisterStatelessServiceFactoryAsync<TService>(scope, serviceTypeName, lifetimeScopeTag, configurationAction, cancellationToken)));
 
         return registration;
     }

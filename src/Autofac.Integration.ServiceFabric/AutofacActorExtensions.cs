@@ -71,9 +71,9 @@ public static class AutofacActorExtensions
 
         registration.EnsureRegistrationIsInstancePerLifetimeScope();
 
-        builder.RegisterBuildCallback(
-            l => l.Resolve<IActorFactoryRegistration>().RegisterActorFactory<TActor>(
-                l, actorServiceType, stateManagerFactory, stateProvider, settings, lifetimeScopeTag, configurationAction));
+        var actorRegistration = new ActorRegistration(actorServiceType, stateManagerFactory, stateProvider, settings, lifetimeScopeTag, configurationAction);
+        builder.RegisterInstance(new RuntimeRegistration((scope, cancellationToken) =>
+            scope.Resolve<IActorFactoryRegistration>().RegisterActorFactoryAsync<TActor>(scope, actorRegistration, cancellationToken)));
 
         return registration;
     }

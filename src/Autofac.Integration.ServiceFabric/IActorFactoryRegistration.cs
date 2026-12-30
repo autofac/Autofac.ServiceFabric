@@ -17,22 +17,13 @@ internal interface IActorFactoryRegistration
     /// The root lifetime scope / container serving as the parent from which
     /// the service lifetime will be created.
     /// </param>
-    /// <param name="actorServiceType"><see cref="Type"/> of the actor service to create (defaults to <see cref="ActorService"/>).</param>
-    /// <param name="stateManagerFactory">A factory method to create <see cref="IActorStateManager"/>.</param>
-    /// <param name="stateProvider">State provider to store the state for actor objects.</param>
-    /// <param name="settings">Settings to configures behavior of Actor Service.</param>
-    /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the actor service is hosted.</param>
-    /// <param name="configurationAction">
-    /// Callback invoked after the global configuration action while configuring the lifetime scope for this registration.
-    /// </param>
+    /// <param name="registration">The arguments passed when the actor was registered.</param>
+    /// <param name="cancellationToken">The token that cancels registration with the runtime.</param>
     /// <typeparam name="TActor">The type of the actor to register.</typeparam>
-    void RegisterActorFactory<TActor>(
+    /// <returns>A task that completes when the runtime has registered the factory.</returns>
+    Task RegisterActorFactoryAsync<TActor>(
         ILifetimeScope lifetimeScope,
-        Type actorServiceType,
-        Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory = null,
-        IActorStateProvider? stateProvider = null,
-        ActorServiceSettings? settings = null,
-        object? lifetimeScopeTag = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        ActorRegistration registration,
+        CancellationToken cancellationToken)
         where TActor : ActorBase;
 }

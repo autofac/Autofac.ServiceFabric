@@ -48,19 +48,24 @@ internal sealed class StatefulServiceFactoryRegistration : IStatefulServiceFacto
     }
 
     /// <inheritdoc />
-    public void RegisterStatefulServiceFactory<TService>(
+    [ExcludeFromCodeCoverage]
+    public Task RegisterStatefulServiceFactoryAsync<TService>(
         ILifetimeScope lifetimeScope,
         string serviceTypeName,
-        object? lifetimeScopeTag = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        object? lifetimeScopeTag,
+        Action<ContainerBuilder>? configurationAction,
+        CancellationToken cancellationToken)
         where TService : StatefulServiceBase
     {
-        ServiceRuntime.RegisterServiceAsync(serviceTypeName, context =>
-        {
-            var serviceScope = BeginServiceScope(lifetimeScope, context, lifetimeScopeTag, configurationAction);
+        return ServiceRuntime.RegisterServiceAsync(
+            serviceTypeName,
+            context =>
+            {
+                var serviceScope = BeginServiceScope(lifetimeScope, context, lifetimeScopeTag, configurationAction);
 
-            return ServiceScopeResolver.ResolveOrDispose<TService>(serviceScope, ConstructorExceptionCallback);
-        }).GetAwaiter().GetResult();
+                return ServiceScopeResolver.ResolveOrDispose<TService>(serviceScope, ConstructorExceptionCallback);
+            },
+            cancellationToken: cancellationToken);
     }
 
     /// <summary>

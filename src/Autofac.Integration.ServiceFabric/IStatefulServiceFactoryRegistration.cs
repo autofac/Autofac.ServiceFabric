@@ -22,11 +22,14 @@ internal interface IStatefulServiceFactoryRegistration
     /// <param name="configurationAction">
     /// Callback invoked after the global configuration action while configuring the lifetime scope for this registration.
     /// </param>
+    /// <param name="cancellationToken">The token that cancels registration with the runtime.</param>
     /// <typeparam name="TService">The type of the stateful service to register.</typeparam>
-    void RegisterStatefulServiceFactory<TService>(
+    /// <returns>A task that completes when the runtime has registered the factory.</returns>
+    Task RegisterStatefulServiceFactoryAsync<TService>(
         ILifetimeScope lifetimeScope,
         string serviceTypeName,
-        object? lifetimeScopeTag = null,
-        Action<ContainerBuilder>? configurationAction = null)
+        object? lifetimeScopeTag,
+        Action<ContainerBuilder>? configurationAction,
+        CancellationToken cancellationToken)
         where TService : StatefulServiceBase;
 }

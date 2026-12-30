@@ -17,9 +17,7 @@ In your `Main` program method, build up your container and register services usi
 
 ```csharp
 using System;
-using System.Diagnostics;
-using System.Reflection;
-using System.Threading;
+using System.Threading.Tasks;
 using Autofac;
 using Autofac.Integration.ServiceFabric;
 
@@ -27,7 +25,7 @@ namespace DemoService
 {
   public static class Program
   {
-      private static void Main()
+      private static async Task Main()
       {
         try
         {
@@ -48,15 +46,12 @@ namespace DemoService
           // ...and/or register a stateful service.
           // builder.RegisterStatefulService<DemoStatefulService>("DemoStatefulServiceType");
 
-          using (builder.Build())
-          {
-            ServiceEventSource.Current.ServiceTypeRegistered(
-              Process.GetCurrentProcess().Id,
-              typeof(DemoStatelessService).Name);
+          // Building the container doesn't contact Service Fabric, so you can resolve
+          // and warm up components here before the services start.
+          await using var container = builder.Build();
 
-            // Prevents this host process from terminating so services keep running.
-            Thread.Sleep(Timeout.Infinite);
-          }
+          // Registers the service types with Service Fabric, then keeps them hosted.
+          await container.RunServiceFabricAsync();
       }
       catch (Exception e)
       {
