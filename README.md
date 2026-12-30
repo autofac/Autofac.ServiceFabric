@@ -42,9 +42,6 @@ namespace DemoService
           // Register any regular dependencies.
           builder.RegisterModule(new LoggerModule(ServiceEventSource.Current.Message));
 
-          // Register the Autofac magic for Service Fabric support.
-          builder.RegisterServiceFabricSupport();
-
           // Register a stateless service...
           builder.RegisterStatelessService<DemoStatelessService>("DemoStatelessServiceType");
 

@@ -65,6 +65,8 @@ public static class AutofacActorExtensions
             throw new ArgumentException(actorServiceType.GetInvalidActorServiceTypeErrorMessage());
         }
 
+        builder.RegisterServiceFabricSupport();
+
         var registration = builder.RegisterServiceWithInterception<TActor, ActorInterceptor>(lifetimeScopeTag);
 
         registration.EnsureRegistrationIsInstancePerLifetimeScope();
