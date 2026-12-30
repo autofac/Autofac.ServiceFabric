@@ -19,7 +19,7 @@ public sealed class ActorFactoryRegistrationTests
     {
         var invocations = new List<string>();
         var builder = new ContainerBuilder();
-        builder.RegisterServiceFabricSupport(configurationAction: _ => invocations.Add("global"));
+        builder.RegisterServiceFabricSupport(options => options.ConfigureScope = _ => invocations.Add("global"));
         using var container = builder.Build();
         var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
         var context = CreateContext();
@@ -45,7 +45,7 @@ public sealed class ActorFactoryRegistrationTests
     {
         var invocations = new List<string>();
         var builder = new ContainerBuilder();
-        builder.RegisterServiceFabricSupport(configurationAction: _ => invocations.Add("global"));
+        builder.RegisterServiceFabricSupport(options => options.ConfigureScope = _ => invocations.Add("global"));
         using var container = builder.Build();
         var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
         var context = CreateContext();

@@ -32,7 +32,7 @@ public sealed class ServiceFabricModuleTests
     {
         var builder = new ContainerBuilder();
         var invoked = false;
-        builder.RegisterServiceFabricSupport(configurationAction: _ => invoked = true);
+        builder.RegisterServiceFabricSupport(options => options.ConfigureScope = _ => invoked = true);
         var container = builder.Build();
 
         var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
@@ -53,7 +53,7 @@ public sealed class ServiceFabricModuleTests
             capturedException = ex;
         }
 
-        builder.RegisterServiceFabricSupport(ConstructorExceptionCallback);
+        builder.RegisterServiceFabricSupport(options => options.OnConstructorException = ConstructorExceptionCallback);
         var container = builder.Build();
 
         var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
@@ -63,6 +63,40 @@ public sealed class ServiceFabricModuleTests
 
         Assert.Same(thrownException, capturedException);
         Assert.Same(serviceScope, capturedScope);
+    }
+
+    [Fact]
+    public void RegisterServiceFabricSupport_CalledAgainWithOptions()
+    {
+        // Issue #83: 6.x ignored a second call, dropping its callbacks.
+        var builder = new ContainerBuilder();
+        var invoked = false;
+        builder.RegisterServiceFabricSupport();
+        builder.RegisterServiceFabricSupport(o => o.ConfigureScope = _ => invoked = true);
+        using var container = builder.Build();
+
+        var factoryRegistration = (StatelessServiceFactoryRegistration)container.Resolve<IStatelessServiceFactoryRegistration>();
+        factoryRegistration.ConfigurationAction(new ContainerBuilder());
+
+        Assert.True(invoked);
+    }
+
+    [Fact]
+    public void RegisterServiceFabricSupport_RepeatedCalls()
+    {
+        var builder = new ContainerBuilder();
+        var invocations = new List<string>();
+        builder.RegisterServiceFabricSupport(o => o.ConfigureScope = _ => invocations.Add("first"));
+        builder.RegisterServiceFabricSupport(o => o.ConfigureScope += _ => invocations.Add("second"));
+        builder.RegisterServiceFabricSupport(o => o.OnConstructorException = (_, _) => invocations.Add("exception"));
+        using var container = builder.Build();
+
+        var factoryRegistration = (ActorFactoryRegistration)container.Resolve<IActorFactoryRegistration>();
+        factoryRegistration.ConfigurationAction(new ContainerBuilder());
+        using var scope = container.BeginLifetimeScope();
+        factoryRegistration.ConstructorExceptionCallback(scope, new InvalidOperationException());
+
+        Assert.Equal(["first", "second", "exception"], invocations);
     }
 
     [Theory]
@@ -107,7 +141,7 @@ public sealed class ServiceFabricModuleTests
     {
         var builder = new ContainerBuilder();
         var invoked = false;
-        builder.RegisterServiceFabricSupport(configurationAction: _ => invoked = true);
+        builder.RegisterServiceFabricSupport(options => options.ConfigureScope = _ => invoked = true);
         var container = builder.Build();
 
         var factoryRegistration = (StatefulServiceFactoryRegistration)container.Resolve<IStatefulServiceFactoryRegistration>();
@@ -128,7 +162,7 @@ public sealed class ServiceFabricModuleTests
             capturedException = ex;
         }
 
-        builder.RegisterServiceFabricSupport(ConstructorExceptionCallback);
+        builder.RegisterServiceFabricSupport(options => options.OnConstructorException = ConstructorExceptionCallback);
         var container = builder.Build();
 
         var factoryRegistration = (StatefulServiceFactoryRegistration)container.Resolve<IStatefulServiceFactoryRegistration>();
@@ -167,7 +201,7 @@ public sealed class ServiceFabricModuleTests
     {
         var builder = new ContainerBuilder();
         var invoked = false;
-        builder.RegisterServiceFabricSupport(configurationAction: _ => invoked = true);
+        builder.RegisterServiceFabricSupport(options => options.ConfigureScope = _ => invoked = true);
         var container = builder.Build();
 
         var factoryRegistration = (StatelessServiceFactoryRegistration)container.Resolve<IStatelessServiceFactoryRegistration>();
@@ -188,7 +222,7 @@ public sealed class ServiceFabricModuleTests
             capturedException = ex;
         }
 
-        builder.RegisterServiceFabricSupport(ConstructorExceptionCallback);
+        builder.RegisterServiceFabricSupport(options => options.OnConstructorException = ConstructorExceptionCallback);
         var container = builder.Build();
 
         var factoryRegistration = (StatelessServiceFactoryRegistration)container.Resolve<IStatelessServiceFactoryRegistration>();

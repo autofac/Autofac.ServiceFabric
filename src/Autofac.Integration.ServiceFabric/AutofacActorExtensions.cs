@@ -22,7 +22,7 @@ public static class AutofacActorExtensions
     /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the actor service is hosted.</param>
     /// <param name="configurationAction">
     /// Callback invoked while configuring the lifetime scope for each instance of this actor, after the
-    /// configuration action passed to <see cref="RegistrationExtensions.RegisterServiceFabricSupport"/>.
+    /// <see cref="ServiceFabricOptions.ConfigureScope"/>.
     /// </param>
     /// <typeparam name="TActor">The type of the actor to register.</typeparam>
     /// <returns>A registration builder allowing further configuration of the component.</returns>

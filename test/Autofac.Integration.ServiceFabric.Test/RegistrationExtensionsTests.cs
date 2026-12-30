@@ -34,4 +34,20 @@ public sealed class RegistrationExtensionsTests
 
         Assert.Equal("builder", exception.ParamName);
     }
+
+    [Fact]
+    public void RegisterServiceFabricSupport_NullBuilderWithOptions()
+    {
+        Assert.Throws<ArgumentNullException>(() => RegistrationExtensions.RegisterServiceFabricSupport(null!, _ => { }));
+    }
+
+    [Fact]
+    public void RegisterServiceFabricSupport_NullOptionsCallback()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterServiceFabricSupport(null);
+        using var container = builder.Build();
+
+        Assert.True(container.IsRegistered<IStatelessServiceFactoryRegistration>());
+    }
 }
