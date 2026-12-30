@@ -9,7 +9,12 @@ namespace Autofac.Integration.ServiceFabric;
 internal static class Constants
 {
     /// <summary>
-    /// The name of the lifetime scope serving as the "root" for services.
+    /// The tag of the lifetime scope for each service or actor service replica.
     /// </summary>
     internal const string DefaultLifetimeScopeTag = "ServiceFabric";
+
+    /// <summary>
+    /// The tag of the lifetime scope for each actor, a child of its actor service replica's scope.
+    /// </summary>
+    internal const string ActorLifetimeScopeTag = "ServiceFabricActor";
 }

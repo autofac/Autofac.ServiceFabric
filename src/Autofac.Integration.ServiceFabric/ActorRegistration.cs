@@ -20,9 +20,6 @@ internal sealed class ActorRegistration
     /// <summary>
     /// Initializes a new instance of the <see cref="ActorRegistration"/> class.
     /// </summary>
-    /// <param name="actorServiceType">
-    /// The type of actor service to create.
-    /// </param>
     /// <param name="stateManagerFactory">
     /// The factory that creates each actor's state manager.
     /// </param>
@@ -33,33 +30,23 @@ internal sealed class ActorRegistration
     /// The settings for the actor service.
     /// </param>
     /// <param name="lifetimeScopeTag">
-    /// The tag applied to each actor's lifetime scope.
+    /// The tag applied to each actor service replica's lifetime scope.
     /// </param>
     /// <param name="configurationAction">
-    /// Callback invoked while configuring each actor's lifetime scope.
+    /// Callback invoked while configuring each actor service replica's lifetime scope.
     /// </param>
     public ActorRegistration(
-        Type actorServiceType,
         Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory,
         IActorStateProvider? stateProvider,
         ActorServiceSettings? settings,
         object? lifetimeScopeTag,
         Action<ContainerBuilder>? configurationAction)
     {
-        ActorServiceType = actorServiceType;
         StateManagerFactory = stateManagerFactory;
         StateProvider = stateProvider;
         Settings = settings;
         LifetimeScopeTag = lifetimeScopeTag;
         ConfigurationAction = configurationAction;
-    }
-
-    /// <summary>
-    /// Gets the type of actor service to create.
-    /// </summary>
-    public Type ActorServiceType
-    {
-        get;
     }
 
     /// <summary>
@@ -87,7 +74,7 @@ internal sealed class ActorRegistration
     }
 
     /// <summary>
-    /// Gets the tag applied to each actor's lifetime scope.
+    /// Gets the tag applied to each actor service replica's lifetime scope.
     /// </summary>
     public object? LifetimeScopeTag
     {
@@ -95,7 +82,7 @@ internal sealed class ActorRegistration
     }
 
     /// <summary>
-    /// Gets the callback invoked while configuring each actor's lifetime scope.
+    /// Gets the callback invoked while configuring each actor service replica's lifetime scope.
     /// </summary>
     public Action<ContainerBuilder>? ConfigurationAction
     {

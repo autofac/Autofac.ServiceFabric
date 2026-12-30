@@ -78,7 +78,46 @@ public static class RegistrationExtensions
     }
 
     /// <summary>
-    /// Shares one instance of the component within each Service Fabric service or actor lifetime scope.
+    /// Shares one instance of the component within each Service Fabric actor's lifetime scope.
+    /// </summary>
+    /// <typeparam name="TLimit">
+    /// Registration limit type.
+    /// </typeparam>
+    /// <typeparam name="TActivatorData">
+    /// Activator data type.
+    /// </typeparam>
+    /// <typeparam name="TStyle">
+    /// Registration style.
+    /// </typeparam>
+    /// <param name="registration">
+    /// The registration to configure.
+    /// </param>
+    /// <returns>
+    /// A registration builder allowing further configuration of the component.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="registration"/> is <see langword="null"/>.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// Use this for components that a replica's concurrently running actors must not share, such as a
+    /// database context.
+    /// </para>
+    /// </remarks>
+    public static IRegistrationBuilder<TLimit, TActivatorData, TStyle>
+        InstancePerActor<TLimit, TActivatorData, TStyle>(
+            this IRegistrationBuilder<TLimit, TActivatorData, TStyle> registration)
+    {
+        if (registration == null)
+        {
+            throw new ArgumentNullException(nameof(registration));
+        }
+
+        return registration.InstancePerMatchingLifetimeScope(Constants.ActorLifetimeScopeTag);
+    }
+
+    /// <summary>
+    /// Shares one instance of the component within each Service Fabric service or actor service replica's lifetime scope.
     /// </summary>
     /// <typeparam name="TLimit">
     /// Registration limit type.
@@ -104,8 +143,8 @@ public static class RegistrationExtensions
     /// <remarks>
     /// <para>
     /// Use this for components that depend on <see cref="System.Fabric.ServiceContext"/>, which is only
-    /// registered in the service or actor scope. Each actor currently gets its own scope, but don't
-    /// rely on actors not sharing instances: a future major version shares them within each replica.
+    /// registered in the replica's scope. A replica's actors share the instance and may use it concurrently;
+    /// use <see cref="InstancePerActor"/> for one instance per actor.
     /// </para>
     /// </remarks>
     public static IRegistrationBuilder<TLimit, TActivatorData, TStyle>
@@ -193,6 +232,9 @@ public static class RegistrationExtensions
         builder.RegisterType<ActorInterceptor>()
             .InstancePerLifetimeScope();
 
+        builder.RegisterType<ActorServiceInterceptor>()
+            .InstancePerLifetimeScope();
+
         builder.RegisterType<ServiceInterceptor>()
             .InstancePerLifetimeScope();
 
@@ -207,9 +249,5 @@ public static class RegistrationExtensions
         builder.Register(_ => new StatefulServiceFactoryRegistration(ExceptionCallback(), ConfigurationCallback()))
             .As<IStatefulServiceFactoryRegistration>()
             .SingleInstance();
-
-        builder.RegisterType<ActorService>()
-            .AsSelf()
-            .InstancePerDependency();
     }
 }
