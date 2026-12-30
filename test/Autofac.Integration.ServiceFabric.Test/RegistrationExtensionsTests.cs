@@ -6,6 +6,12 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class RegistrationExtensionsTests
 {
     [Fact]
+    public void InstancePerActor_NullRegistration()
+    {
+        Assert.Throws<ArgumentNullException>(() => RegistrationExtensions.InstancePerActor<object, object, object>(null!));
+    }
+
+    [Fact]
     public void InstancePerServiceContext_NullRegistration()
     {
         Assert.Throws<ArgumentNullException>(() => RegistrationExtensions.InstancePerServiceContext<object, object, object>(null!));

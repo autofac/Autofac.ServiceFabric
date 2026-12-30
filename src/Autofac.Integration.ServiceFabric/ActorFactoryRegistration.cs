@@ -84,55 +84,56 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
     {
         return (context, actorTypeInfo) =>
         {
+            var replicaScope = BeginReplicaScope(lifetimeScope, context, registration);
+
             ActorBase ActorFactory(ActorService actorService, ActorId actorId)
             {
-                var serviceScope = BeginActorScope(lifetimeScope, context, actorService, actorId, registration.LifetimeScopeTag, registration.ConfigurationAction);
-
-                return ServiceScopeResolver.ResolveOrDispose<TActor>(serviceScope, ConstructorExceptionCallback);
+                return replicaScope.CreateActor<TActor>(actorService, actorId, ConstructorExceptionCallback);
             }
 
-            return (ActorService)lifetimeScope.Resolve(
-                registration.ActorServiceType,
-                new TypedParameter(typeof(StatefulServiceContext), context),
-                new TypedParameter(typeof(ActorTypeInformation), actorTypeInfo),
-                new TypedParameter(typeof(Func<ActorService, ActorId, ActorBase>), (Func<ActorService, ActorId, ActorBase>)ActorFactory),
-                new TypedParameter(typeof(Func<ActorBase, IActorStateProvider, IActorStateManager>), registration.StateManagerFactory),
-                new TypedParameter(typeof(IActorStateProvider), registration.StateProvider),
-                new TypedParameter(typeof(ActorServiceSettings), registration.Settings));
+            return ServiceScopeResolver.ResolveOrDispose(
+                replicaScope.Scope,
+                scope => scope.ResolveKeyed<ActorService>(
+                    registration,
+                    new TypedParameter(typeof(StatefulServiceContext), context),
+                    new TypedParameter(typeof(ActorTypeInformation), actorTypeInfo),
+                    new TypedParameter(typeof(Func<ActorService, ActorId, ActorBase>), (Func<ActorService, ActorId, ActorBase>)ActorFactory),
+                    new TypedParameter(typeof(Func<ActorBase, IActorStateProvider, IActorStateManager>), registration.StateManagerFactory),
+                    new TypedParameter(typeof(IActorStateProvider), registration.StateProvider),
+                    new TypedParameter(typeof(ActorServiceSettings), registration.Settings)),
+                ConstructorExceptionCallback);
         };
     }
 
     /// <summary>
-    /// Begins the lifetime scope that hosts one actor instance.
+    /// Begins the lifetime scope for one actor service replica.
     /// </summary>
-    /// <param name="lifetimeScope">The parent of the new lifetime scope.</param>
-    /// <param name="context">The context of the actor service.</param>
-    /// <param name="actorService">The actor service hosting the actor.</param>
-    /// <param name="actorId">The identity of the actor.</param>
-    /// <param name="lifetimeScopeTag">The tag applied to the new lifetime scope.</param>
-    /// <param name="configurationAction">Callback invoked after <see cref="ConfigurationAction"/>.</param>
-    /// <returns>The new lifetime scope.</returns>
-    internal ILifetimeScope BeginActorScope(
+    /// <param name="lifetimeScope">
+    /// The parent of the new lifetime scope.
+    /// </param>
+    /// <param name="context">
+    /// The context of the actor service replica.
+    /// </param>
+    /// <param name="registration">
+    /// The arguments passed to <see cref="AutofacActorExtensions.RegisterActor{TActor}"/>.
+    /// </param>
+    /// <returns>
+    /// The new replica scope.
+    /// </returns>
+    internal ActorReplicaScope BeginReplicaScope(
         ILifetimeScope lifetimeScope,
         StatefulServiceContext context,
-        ActorService actorService,
-        ActorId actorId,
-        object? lifetimeScopeTag,
-        Action<ContainerBuilder>? configurationAction)
+        ActorRegistration registration)
     {
-        var tag = lifetimeScopeTag ?? Constants.DefaultLifetimeScopeTag;
-        return lifetimeScope.BeginLifetimeScope(tag, builder =>
+        var tag = registration.LifetimeScopeTag ?? Constants.DefaultLifetimeScopeTag;
+        return new ActorReplicaScope(lifetimeScope, tag, builder =>
         {
             builder.RegisterInstance(context)
                 .As<StatefulServiceContext>()
                 .As<ServiceContext>();
-            builder.RegisterInstance(actorService)
-                .As<ActorService>();
-            builder.RegisterInstance(actorId)
-                .As<ActorId>();
 
             ConfigurationAction(builder);
-            configurationAction?.Invoke(builder);
+            registration.ConfigurationAction?.Invoke(builder);
         });
     }
 }

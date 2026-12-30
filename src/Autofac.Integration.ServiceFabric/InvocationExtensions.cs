@@ -19,26 +19,43 @@ internal static class InvocationExtensions
     /// <param name="lifetimeScope">
     /// The lifetime scope to dispose.
     /// </param>
+    public static void DisposeScopeOnCompletion(this IInvocation invocation, ILifetimeScope lifetimeScope)
+    {
+        invocation.RunOnCompletion(lifetimeScope.Dispose, () => lifetimeScope.DisposeAsync().AsTask());
+    }
+
+    /// <summary>
+    /// Runs a callback once a proceeded invocation has finished.
+    /// </summary>
+    /// <param name="invocation">
+    /// The invocation that has already proceeded.
+    /// </param>
+    /// <param name="callback">
+    /// The callback to run when the invocation doesn't return a <see cref="Task"/>.
+    /// </param>
+    /// <param name="asyncCallback">
+    /// The callback to run when the invocation returns a <see cref="Task"/>.
+    /// </param>
     /// <remarks>
     /// <para>
-    /// When the invocation returns a <see cref="Task"/>, the task the caller sees is
-    /// replaced with one that disposes the scope after the original task completes,
-    /// so dependencies stay usable while the method is still running.
+    /// When the invocation returns a <see cref="Task"/>, the task the caller sees is replaced with one that
+    /// runs the callback after the original task completes, so dependencies stay usable while the method is
+    /// still running.
     /// </para>
     /// </remarks>
-    public static void DisposeScopeOnCompletion(this IInvocation invocation, ILifetimeScope lifetimeScope)
+    public static void RunOnCompletion(this IInvocation invocation, Action callback, Func<Task> asyncCallback)
     {
         if (invocation.ReturnValue is Task task)
         {
-            invocation.ReturnValue = DisposeScopeAfterAsync(task, lifetimeScope);
+            invocation.ReturnValue = RunAfterAsync(task, asyncCallback);
         }
         else
         {
-            lifetimeScope.Dispose();
+            callback();
         }
     }
 
-    private static async Task DisposeScopeAfterAsync(Task task, ILifetimeScope lifetimeScope)
+    private static async Task RunAfterAsync(Task task, Func<Task> asyncCallback)
     {
         try
         {
@@ -46,7 +63,7 @@ internal static class InvocationExtensions
         }
         finally
         {
-            await lifetimeScope.DisposeAsync().ConfigureAwait(false);
+            await asyncCallback().ConfigureAwait(false);
         }
     }
 }

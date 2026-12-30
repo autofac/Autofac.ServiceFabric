@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Autofac Project. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Fabric;
 using Autofac.Core;
 using Autofac.Core.Lifetime;
 using Microsoft.ServiceFabric.Actors;
@@ -12,6 +13,26 @@ namespace Autofac.Integration.ServiceFabric.Test;
 public sealed class AutofacActorExtensionsTests
 {
     [Fact]
+    public void RegisterActor_ActorServiceType()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterActor<Actor1>(typeof(CustomActorService));
+
+        using var container = builder.Build();
+
+        var registration = container.ComponentRegistry.Registrations.Single(r => r.Services.OfType<KeyedService>().Any(s => s.ServiceKey is ActorRegistration));
+        var service = Assert.IsType<KeyedService>(Assert.Single(registration.Services));
+        Assert.Equal(typeof(ActorService), service.ServiceType);
+        Assert.True(typeof(CustomActorService).IsAssignableFrom(registration.Activator.LimitType));
+        Assert.Equal(InstanceSharing.None, registration.Sharing);
+        const string MetadataKey = "Autofac.Extras.DynamicProxy.RegistrationExtensions.InterceptorsPropertyName";
+        var interceptorServices = registration.Metadata[MetadataKey] as IEnumerable<Service>;
+        Assert.NotNull(interceptorServices);
+        Assert.Contains(new TypedService(typeof(ActorServiceInterceptor)), interceptorServices);
+        Assert.False(container.IsRegistered<CustomActorService>());
+    }
+
+    [Fact]
     public void RegisterActor_ActorServiceTypeNotActorService()
     {
         var builder = new ContainerBuilder();
@@ -19,6 +40,16 @@ public sealed class AutofacActorExtensionsTests
         var exception = Assert.Throws<ArgumentException>(() => builder.RegisterActor<Actor1>(typeof(BadActorService)));
 
         Assert.Equal(typeof(BadActorService).GetInvalidActorServiceTypeErrorMessage(), exception.Message);
+    }
+
+    [Fact]
+    public void RegisterActor_ActorServiceTypeSealed()
+    {
+        var builder = new ContainerBuilder();
+
+        var exception = Assert.Throws<ArgumentException>(() => builder.RegisterActor<Actor1>(typeof(SealedActorService)));
+
+        Assert.Equal(typeof(SealedActorService).GetInvalidProxyTypeErrorMessage(), exception.Message);
     }
 
     [Fact]
@@ -33,7 +64,7 @@ public sealed class AutofacActorExtensionsTests
         var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, null), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(null, null, null, null, null), token);
     }
 
     [Fact]
@@ -48,7 +79,7 @@ public sealed class AutofacActorExtensionsTests
         var container = builder.Build();
         var token = await container.RunUntilRegisteredAsync();
 
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, configurationAction), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(null, null, null, null, configurationAction), token);
     }
 
     [Fact]
@@ -62,7 +93,7 @@ public sealed class AutofacActorExtensionsTests
         var container = builder.Build();
         var token = await container.RunUntilRegisteredAsync();
 
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, null), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(null, null, null, null, null), token);
     }
 
     [Fact]
@@ -118,7 +149,7 @@ public sealed class AutofacActorExtensionsTests
         container.AssertOwnership<Actor1>(InstanceOwnership.OwnedByLifetimeScope);
 
         var lifetime = (MatchingScopeLifetime)container.RegistrationFor<Actor1>().Lifetime;
-        Assert.Contains(LifetimeScopeTag, lifetime.TagsToMatch);
+        Assert.Equal([Constants.ActorLifetimeScopeTag], lifetime.TagsToMatch);
     }
 
     [Fact]
@@ -134,7 +165,7 @@ public sealed class AutofacActorExtensionsTests
         var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, LifetimeScopeTag, null), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(null, null, null, LifetimeScopeTag, null), token);
     }
 
     [Fact]
@@ -151,8 +182,8 @@ public sealed class AutofacActorExtensionsTests
         var container = builder.Build();
         var token = await container.RunUntilRegisteredAsync();
 
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, null, null, configurationAction1), token);
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor2>(container, Registration(typeof(ActorService), null, null, null, null, configurationAction2), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(null, null, null, null, configurationAction1), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor2>(container, Registration(null, null, null, null, configurationAction2), token);
     }
 
     [Fact]
@@ -169,7 +200,7 @@ public sealed class AutofacActorExtensionsTests
         container.AssertOwnership<Actor1>(InstanceOwnership.OwnedByLifetimeScope);
 
         var lifetime = (MatchingScopeLifetime)container.RegistrationFor<Actor1>().Lifetime;
-        Assert.Contains(Constants.DefaultLifetimeScopeTag, lifetime.TagsToMatch);
+        Assert.Equal([Constants.ActorLifetimeScopeTag], lifetime.TagsToMatch);
     }
 
     [Fact]
@@ -225,7 +256,7 @@ public sealed class AutofacActorExtensionsTests
         var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, null, settings, null, null), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(null, null, settings, null, null), token);
     }
 
     [Fact]
@@ -255,7 +286,7 @@ public sealed class AutofacActorExtensionsTests
         var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), stateManagerFactory, null, null, null, null), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(stateManagerFactory, null, null, null, null), token);
     }
 
     [Fact]
@@ -271,7 +302,7 @@ public sealed class AutofacActorExtensionsTests
         var token = await container.RunUntilRegisteredAsync();
 
         container.AssertRegistered<Actor1>();
-        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(typeof(ActorService), null, stateProvider, null, null, null), token);
+        await factoryMock.Received(1).RegisterActorFactoryAsync<Actor1>(container, Registration(null, stateProvider, null, null, null), token);
     }
 
     [Fact]
@@ -304,7 +335,6 @@ public sealed class AutofacActorExtensionsTests
     }
 
     private static ActorRegistration Registration(
-        Type actorServiceType,
         Func<ActorBase, IActorStateProvider, IActorStateManager>? stateManagerFactory,
         IActorStateProvider? stateProvider,
         ActorServiceSettings? settings,
@@ -312,7 +342,6 @@ public sealed class AutofacActorExtensionsTests
         Action<ContainerBuilder>? configurationAction)
     {
         return Arg.Is<ActorRegistration>(r =>
-            r.ActorServiceType == actorServiceType &&
             Equals(r.StateManagerFactory, stateManagerFactory) &&
             Equals(r.StateProvider, stateProvider) &&
             Equals(r.Settings, settings) &&
@@ -322,6 +351,22 @@ public sealed class AutofacActorExtensionsTests
 
     internal class BadActorService
     {
+    }
+
+    public class CustomActorService : ActorService
+    {
+        public CustomActorService(StatefulServiceContext context, ActorTypeInformation actorTypeInfo)
+            : base(context, actorTypeInfo)
+        {
+        }
+    }
+
+    public sealed class SealedActorService : ActorService
+    {
+        public SealedActorService(StatefulServiceContext context, ActorTypeInformation actorTypeInfo)
+            : base(context, actorTypeInfo)
+        {
+        }
     }
 
     public class ActorModule : Module

@@ -30,9 +30,36 @@ internal static class ServiceScopeResolver
         Action<ILifetimeScope, Exception> constructorExceptionCallback)
         where TService : class
     {
+        return ResolveOrDispose(serviceScope, scope => scope.Resolve<TService>(), constructorExceptionCallback);
+    }
+
+    /// <summary>
+    /// Resolves an instance from the lifetime scope created for it, disposing that
+    /// scope if the resolve operation fails.
+    /// </summary>
+    /// <param name="serviceScope">
+    /// The lifetime scope created for the instance.
+    /// </param>
+    /// <param name="resolve">
+    /// Resolves the instance from the lifetime scope.
+    /// </param>
+    /// <param name="constructorExceptionCallback">
+    /// Callback invoked if an exception is thrown during resolving.
+    /// </param>
+    /// <typeparam name="TService">
+    /// The type to resolve.
+    /// </typeparam>
+    /// <returns>
+    /// The resolved instance.
+    /// </returns>
+    internal static TService ResolveOrDispose<TService>(
+        ILifetimeScope serviceScope,
+        Func<ILifetimeScope, TService> resolve,
+        Action<ILifetimeScope, Exception> constructorExceptionCallback)
+    {
         try
         {
-            return serviceScope.Resolve<TService>();
+            return resolve(serviceScope);
         }
         catch (Exception ex)
         {

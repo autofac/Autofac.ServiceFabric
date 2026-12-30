@@ -10,7 +10,7 @@ namespace Autofac.Integration.ServiceFabric;
 public sealed class ServiceFabricOptions
 {
     /// <summary>
-    /// Gets or sets a callback that adds registrations to every service and actor lifetime scope.
+    /// Gets or sets a callback that adds registrations to every service and actor service replica's lifetime scope.
     /// </summary>
     /// <remarks>
     /// <para>
