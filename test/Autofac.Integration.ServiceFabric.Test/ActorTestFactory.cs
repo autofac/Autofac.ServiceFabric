@@ -32,11 +32,4 @@ internal static class ActorTestFactory
             Guid.NewGuid(),
             1);
     }
-
-    public static Task WhenEndingAsync(this ILifetimeScope lifetimeScope)
-    {
-        var ending = new TaskCompletionSource();
-        lifetimeScope.CurrentScopeEnding += (_, _) => ending.TrySetResult();
-        return ending.Task.WaitAsync(TimeSpan.FromSeconds(10));
-    }
 }

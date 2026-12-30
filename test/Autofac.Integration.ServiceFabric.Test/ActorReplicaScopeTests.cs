@@ -85,12 +85,14 @@ public sealed class ActorReplicaScopeTests
         var disposals = new List<string>();
         using var container = CreateContainer(disposals);
         var replica = new ActorReplicaScope(container, "ServiceFabric", _ => { });
+
+        // Resolved before the actors, so it's disposed after the replica's other components.
+        var tracker = replica.Scope.Resolve<DisposeTracker>();
         CreateActor(replica, 1);
         CreateActor(replica, 2);
-        var ending = replica.Scope.WhenEndingAsync();
 
         await replica.CloseAsync(TimeSpan.FromMilliseconds(10));
-        await ending;
+        await tracker.WhenDisposed;
 
         Assert.Equal(["actor", "actor", "replica"], disposals);
     }
@@ -188,6 +190,7 @@ public sealed class ActorReplicaScopeTests
         var builder = new ContainerBuilder();
         builder.RegisterType<ReplicaDependency>().InstancePerServiceContext().OnRelease(_ => disposals.Add("replica"));
         builder.RegisterType<ActorDependency>().InstancePerActor().OnRelease(_ => disposals.Add("actor"));
+        builder.RegisterType<DisposeTracker>().InstancePerServiceContext();
         builder.RegisterType<TestActor>().InstancePerActor();
         return builder.Build();
     }

@@ -56,13 +56,11 @@ public sealed class ActorServiceInterceptorTests
         };
         var actorService = ActorTestFactory.CreateActorService<TestActor>(settings);
         replica.CreateActor<TestActor>(actorService, new ActorId(1), (_, _) => { });
-        var ending = replica.Scope.WhenEndingAsync();
 
         new ActorServiceInterceptor(replica).Intercept(CreateInvocation("OnAbort", actorService));
 
         Assert.False(tracker.IsDisposed);
-        await ending;
-        Assert.True(tracker.IsDisposed);
+        await tracker.WhenDisposed;
     }
 
     [Fact]
