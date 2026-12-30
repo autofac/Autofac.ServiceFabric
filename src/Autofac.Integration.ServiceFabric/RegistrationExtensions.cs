@@ -26,6 +26,11 @@ public static class RegistrationExtensions
     /// <exception cref="ArgumentNullException">
     /// Thrown when <paramref name="builder"/> is <see langword="null"/>.
     /// </exception>
+    /// <remarks>
+    /// <para>
+    /// Registering a service or actor calls this for you, so calling it yourself is optional.
+    /// </para>
+    /// </remarks>
     public static void RegisterServiceFabricSupport(this ContainerBuilder builder)
     {
         builder.RegisterServiceFabricSupport(null);
@@ -45,8 +50,9 @@ public static class RegistrationExtensions
     /// </exception>
     /// <remarks>
     /// <para>
-    /// The method can be called more than once. Every <paramref name="configure"/> callback runs, in
-    /// the order they were passed, against the same <see cref="ServiceFabricOptions"/>.
+    /// The method can be called more than once, before or after registering services and actors.
+    /// Every <paramref name="configure"/> callback runs, in the order they were passed, against the
+    /// same <see cref="ServiceFabricOptions"/> when the container is built.
     /// </para>
     /// </remarks>
     public static void RegisterServiceFabricSupport(

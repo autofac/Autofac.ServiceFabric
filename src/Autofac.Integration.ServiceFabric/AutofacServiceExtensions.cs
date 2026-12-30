@@ -97,6 +97,8 @@ public static class AutofacServiceExtensions
             throw new ArgumentException(serviceType.GetInvalidProxyTypeErrorMessage());
         }
 
+        builder.RegisterServiceFabricSupport();
+
         var registration = builder.RegisterServiceWithInterception<TService, ServiceInterceptor>(lifetimeScopeTag);
 
         registration.EnsureRegistrationIsInstancePerLifetimeScope();

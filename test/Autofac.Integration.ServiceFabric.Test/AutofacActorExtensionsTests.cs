@@ -283,6 +283,18 @@ public sealed class AutofacActorExtensionsTests
         Assert.Contains(new TypedService(typeof(ActorInterceptor)), interceptorServices);
     }
 
+    [Fact]
+    public void RegisterActor_WithoutServiceFabricSupport()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterActor<Actor1>();
+        builder.RegisterInstance(Substitute.For<IActorFactoryRegistration>());
+
+        using var container = builder.Build();
+
+        Assert.Single(container.Resolve<IEnumerable<IActorFactoryRegistration>>().OfType<ActorFactoryRegistration>());
+    }
+
     internal class BadActorService
     {
     }

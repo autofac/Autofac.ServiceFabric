@@ -254,6 +254,18 @@ public sealed class AutofacServiceExtensionsTests
     }
 
     [Fact]
+    public void RegisterStatefulService_WithoutServiceFabricSupport()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatefulService<StatefulService1>("ServiceType");
+        builder.RegisterInstance(Substitute.For<IStatefulServiceFactoryRegistration>());
+
+        using var container = builder.Build();
+
+        Assert.Single(container.Resolve<IEnumerable<IStatefulServiceFactoryRegistration>>().OfType<StatefulServiceFactoryRegistration>());
+    }
+
+    [Fact]
     public void RegisterStatelessService_CalledFromModuleLoad()
     {
         var builder = new ContainerBuilder();
@@ -492,6 +504,18 @@ public sealed class AutofacServiceExtensionsTests
         var interceptorServices = registration.Metadata[MetadataKey] as IEnumerable<Service>;
         Assert.NotNull(interceptorServices);
         Assert.Contains(new TypedService(typeof(ServiceInterceptor)), interceptorServices);
+    }
+
+    [Fact]
+    public void RegisterStatelessService_WithoutServiceFabricSupport()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterStatelessService<StatelessService1>("ServiceType");
+        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
+
+        using var container = builder.Build();
+
+        Assert.Single(container.Resolve<IEnumerable<IStatelessServiceFactoryRegistration>>().OfType<StatelessServiceFactoryRegistration>());
     }
 
     public class StatefulServiceModule : Module

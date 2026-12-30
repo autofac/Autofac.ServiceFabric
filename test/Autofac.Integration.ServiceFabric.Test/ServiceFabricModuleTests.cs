@@ -1,6 +1,9 @@
 ﻿// Copyright (c) Autofac Project. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Fabric;
+using Microsoft.ServiceFabric.Services.Runtime;
+
 namespace Autofac.Integration.ServiceFabric.Test;
 
 public sealed class ServiceFabricModuleTests
@@ -76,6 +79,22 @@ public sealed class ServiceFabricModuleTests
         using var container = builder.Build();
 
         var factoryRegistration = (StatelessServiceFactoryRegistration)container.Resolve<IStatelessServiceFactoryRegistration>();
+        factoryRegistration.ConfigurationAction(new ContainerBuilder());
+
+        Assert.True(invoked);
+    }
+
+    [Fact]
+    public void RegisterServiceFabricSupport_CalledAfterServiceRegistration()
+    {
+        var builder = new ContainerBuilder();
+        var invoked = false;
+        builder.RegisterStatelessService<StatelessService1>("ServiceType");
+        builder.RegisterServiceFabricSupport(o => o.ConfigureScope = _ => invoked = true);
+        builder.RegisterInstance(Substitute.For<IStatelessServiceFactoryRegistration>());
+        using var container = builder.Build();
+
+        var factoryRegistration = container.Resolve<IEnumerable<IStatelessServiceFactoryRegistration>>().OfType<StatelessServiceFactoryRegistration>().Single();
         factoryRegistration.ConfigurationAction(new ContainerBuilder());
 
         Assert.True(invoked);
@@ -232,5 +251,13 @@ public sealed class ServiceFabricModuleTests
 
         Assert.Same(thrownException, capturedException);
         Assert.Same(serviceScope, capturedScope);
+    }
+
+    public class StatelessService1 : StatelessService
+    {
+        public StatelessService1(StatelessServiceContext serviceContext)
+            : base(serviceContext)
+        {
+        }
     }
 }
