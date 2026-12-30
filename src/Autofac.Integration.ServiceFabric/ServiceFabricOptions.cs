@@ -5,7 +5,7 @@ namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
 /// Options for the Service Fabric integration, set through
-/// <see cref="RegistrationExtensions.RegisterServiceFabricSupport"/>.
+/// <see cref="RegistrationExtensions.RegisterServiceFabricSupport(ContainerBuilder, Action{ServiceFabricOptions})"/>.
 /// </summary>
 public sealed class ServiceFabricOptions
 {

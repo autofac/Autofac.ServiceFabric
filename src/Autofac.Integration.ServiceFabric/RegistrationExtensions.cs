@@ -18,13 +18,27 @@ public static class RegistrationExtensions
     private const string MetadataKey = "__ServiceFabricRegistered";
 
     /// <summary>
+    /// Adds the core services required by the Service Fabric integration, with default options.
+    /// </summary>
+    /// <param name="builder">
+    /// The container builder to register the services with.
+    /// </param>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="builder"/> is <see langword="null"/>.
+    /// </exception>
+    public static void RegisterServiceFabricSupport(this ContainerBuilder builder)
+    {
+        builder.RegisterServiceFabricSupport(null);
+    }
+
+    /// <summary>
     /// Adds the core services required by the Service Fabric integration.
     /// </summary>
     /// <param name="builder">
     /// The container builder to register the services with.
     /// </param>
     /// <param name="configure">
-    /// Callback that sets the integration's options.
+    /// Callback that sets the integration's options, or <see langword="null"/> to leave them unchanged.
     /// </param>
     /// <exception cref="ArgumentNullException">
     /// Thrown when <paramref name="builder"/> is <see langword="null"/>.
@@ -37,7 +51,7 @@ public static class RegistrationExtensions
     /// </remarks>
     public static void RegisterServiceFabricSupport(
         this ContainerBuilder builder,
-        Action<ServiceFabricOptions>? configure = null)
+        Action<ServiceFabricOptions>? configure)
     {
         if (builder == null)
         {
