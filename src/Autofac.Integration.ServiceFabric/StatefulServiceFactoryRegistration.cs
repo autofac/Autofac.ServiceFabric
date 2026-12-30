@@ -7,7 +7,7 @@ using Microsoft.ServiceFabric.Services.Runtime;
 namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
-/// Default implementation of <see cref="IStatefulServiceFactoryRegistration"/>.
+/// Registers stateful service types with the Service Fabric runtime. See <see cref="IStatefulServiceFactoryRegistration"/>.
 /// </summary>
 // ReSharper disable once ClassNeverInstantiated.Global
 [SuppressMessage("Microsoft.Performance", "CA1812", Justification = "Instantiated at runtime via dependency injection")]

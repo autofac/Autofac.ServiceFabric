@@ -9,8 +9,8 @@ namespace Autofac.Integration.ServiceFabric;
 public static class LifetimeScopeExtensions
 {
     /// <summary>
-    /// Registers every service and actor type with the Service Fabric runtime, then keeps them hosted
-    /// until <paramref name="cancellationToken"/> is canceled.
+    /// Registers with the Service Fabric runtime every service and actor type registered with Autofac, then keeps
+    /// them hosted until <paramref name="cancellationToken"/> is canceled.
     /// </summary>
     /// <param name="lifetimeScope">
     /// The container, or a lifetime scope that outlives the services. Service and actor lifetime scopes
@@ -26,14 +26,15 @@ public static class LifetimeScopeExtensions
     /// Thrown when <paramref name="lifetimeScope"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="OperationCanceledException">
-    /// Thrown when <paramref name="cancellationToken"/> is canceled before registration finishes.
+    /// Thrown when <paramref name="cancellationToken"/> is canceled before registration with the Service Fabric
+    /// runtime finishes.
     /// </exception>
     /// <remarks>
     /// <para>
-    /// Building the container doesn't contact the runtime, so you can resolve components, warm caches,
-    /// or build the container in tests before calling this. Types are registered in the order they were
-    /// registered with the container. Don't dispose <paramref name="lifetimeScope"/> until the returned
-    /// task completes.
+    /// Building the container doesn't contact Service Fabric, so you can resolve components, warm caches,
+    /// or build the container in tests before calling this. Types are registered with the Service Fabric
+    /// runtime in the order they were registered with Autofac. Don't dispose <paramref name="lifetimeScope"/>
+    /// until the returned task completes.
     /// </para>
     /// </remarks>
     public static async Task RunServiceFabricAsync(this ILifetimeScope lifetimeScope, CancellationToken cancellationToken = default)

@@ -18,7 +18,7 @@ public static class RegistrationExtensions
     private const string MetadataKey = "__ServiceFabricRegistered";
 
     /// <summary>
-    /// Adds the core services required by the Service Fabric integration, with default options.
+    /// Registers the Autofac components the Service Fabric integration needs, with default options.
     /// </summary>
     /// <param name="builder">
     /// The container builder to register the services with.
@@ -37,7 +37,7 @@ public static class RegistrationExtensions
     }
 
     /// <summary>
-    /// Adds the core services required by the Service Fabric integration.
+    /// Registers the Autofac components the Service Fabric integration needs.
     /// </summary>
     /// <param name="builder">
     /// The container builder to register the services with.

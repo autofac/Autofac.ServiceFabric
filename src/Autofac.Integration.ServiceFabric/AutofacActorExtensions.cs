@@ -12,22 +12,48 @@ namespace Autofac.Integration.ServiceFabric;
 public static class AutofacActorExtensions
 {
     /// <summary>
-    /// Registers an actor service with the container.
+    /// Registers an actor type with Autofac, so <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> can later
+    /// register it with the Service Fabric runtime.
     /// </summary>
-    /// <param name="builder">The container builder.</param>
-    /// <param name="actorServiceType"><see cref="Type"/> of the actor service to create (defaults to <see cref="ActorService"/>).</param>
-    /// <param name="stateManagerFactory">A factory method to create <see cref="IActorStateManager"/>.</param>
-    /// <param name="stateProvider">State provider to store the state for actor objects.</param>
-    /// <param name="settings">Settings to configures behavior of Actor Service.</param>
-    /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the actor service is hosted.</param>
+    /// <param name="builder">
+    /// The container builder.
+    /// </param>
+    /// <param name="actorServiceType">
+    /// The <see cref="ActorService"/> type Service Fabric hosts the actor in. Defaults to <see cref="ActorService"/>.
+    /// </param>
+    /// <param name="stateManagerFactory">
+    /// A factory method to create <see cref="IActorStateManager"/>.
+    /// </param>
+    /// <param name="stateProvider">
+    /// State provider to store the state for actor objects.
+    /// </param>
+    /// <param name="settings">
+    /// Settings to configure the behavior of the actor service.
+    /// </param>
+    /// <param name="lifetimeScopeTag">
+    /// The tag applied to each actor's lifetime scope.
+    /// </param>
     /// <param name="configurationAction">
-    /// Callback invoked while configuring the lifetime scope for each instance of this actor, after the
+    /// Callback that adds Autofac registrations to each actor's lifetime scope, after
     /// <see cref="ServiceFabricOptions.ConfigureScope"/>.
     /// </param>
-    /// <typeparam name="TActor">The type of the actor to register.</typeparam>
-    /// <returns>A registration builder allowing further configuration of the component.</returns>
-    /// <exception cref="ArgumentException">Thrown when <typeparamref name="TActor"/> is not a valid actor type.</exception>
-    /// <remarks>The actor will be wrapped in a dynamic proxy and must be public and not sealed.</remarks>
+    /// <typeparam name="TActor">
+    /// The type of the actor to register.
+    /// </typeparam>
+    /// <returns>
+    /// A registration builder allowing further configuration of the component.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <typeparamref name="TActor"/> is not a valid actor type.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// Building the container doesn't contact Service Fabric. The runtime only learns about the actor type when
+    /// <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> runs, and from then on it creates each actor by
+    /// resolving it from a new lifetime scope. The actor is wrapped in a dynamic proxy, so it must be public and not
+    /// sealed.
+    /// </para>
+    /// </remarks>
     public static IRegistrationBuilder<TActor, ConcreteReflectionActivatorData, SingleRegistrationStyle>
         RegisterActor<TActor>(
             this ContainerBuilder builder,

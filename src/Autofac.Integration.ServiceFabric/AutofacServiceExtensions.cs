@@ -12,19 +12,39 @@ namespace Autofac.Integration.ServiceFabric;
 public static class AutofacServiceExtensions
 {
     /// <summary>
-    /// Registers a stateful service with the container.
+    /// Registers a stateful service type with Autofac, so <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> can
+    /// later register it with the Service Fabric runtime.
     /// </summary>
-    /// <param name="builder">The container builder.</param>
-    /// <param name="serviceTypeName">ServiceTypeName as provided in service manifest.</param>
-    /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateful service is hosted.</param>
+    /// <param name="builder">
+    /// The container builder.
+    /// </param>
+    /// <param name="serviceTypeName">
+    /// The service type name from the service manifest, which the Service Fabric runtime maps to this type.
+    /// </param>
+    /// <param name="lifetimeScopeTag">
+    /// The tag applied to each service instance's lifetime scope.
+    /// </param>
     /// <param name="configurationAction">
-    /// Callback invoked while configuring the lifetime scope for each instance of this stateful service, after the
+    /// Callback that adds Autofac registrations to each service instance's lifetime scope, after
     /// <see cref="ServiceFabricOptions.ConfigureScope"/>.
     /// </param>
-    /// <typeparam name="TService">The type of the stateful service to register.</typeparam>
-    /// <returns>A registration builder allowing further configuration of the component.</returns>
-    /// <exception cref="ArgumentException">Thrown when <typeparamref name="TService"/> is not a valid service type.</exception>
-    /// <remarks>The service will be wrapped in a dynamic proxy and must be public and not sealed.</remarks>
+    /// <typeparam name="TService">
+    /// The type of the stateful service to register.
+    /// </typeparam>
+    /// <returns>
+    /// A registration builder allowing further configuration of the component.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <typeparamref name="TService"/> is not a valid service type.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// Building the container doesn't contact Service Fabric. The runtime only learns about the service type when
+    /// <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> runs, and from then on it creates each service
+    /// instance by resolving it from a new lifetime scope. The service is wrapped in a dynamic proxy, so it must be
+    /// public and not sealed.
+    /// </para>
+    /// </remarks>
     public static IRegistrationBuilder<TService, ConcreteReflectionActivatorData, SingleRegistrationStyle>
         RegisterStatefulService<TService>(
             this ContainerBuilder builder,
@@ -43,19 +63,39 @@ public static class AutofacServiceExtensions
     }
 
     /// <summary>
-    /// Registers a stateless service with the container.
+    /// Registers a stateless service type with Autofac, so <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> can
+    /// later register it with the Service Fabric runtime.
     /// </summary>
-    /// <param name="builder">The container builder.</param>
-    /// <param name="serviceTypeName">ServiceTypeName as provided in service manifest.</param>
-    /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateless service is hosted.</param>
+    /// <param name="builder">
+    /// The container builder.
+    /// </param>
+    /// <param name="serviceTypeName">
+    /// The service type name from the service manifest, which the Service Fabric runtime maps to this type.
+    /// </param>
+    /// <param name="lifetimeScopeTag">
+    /// The tag applied to each service instance's lifetime scope.
+    /// </param>
     /// <param name="configurationAction">
-    /// Callback invoked while configuring the lifetime scope for each instance of this stateless service, after the
+    /// Callback that adds Autofac registrations to each service instance's lifetime scope, after
     /// <see cref="ServiceFabricOptions.ConfigureScope"/>.
     /// </param>
-    /// <typeparam name="TService">The type of the stateless service to register.</typeparam>
-    /// <returns>A registration builder allowing further configuration of the component.</returns>
-    /// <exception cref="ArgumentException">Thrown when <typeparamref name="TService"/> is not a valid service type.</exception>
-    /// <remarks>The service will be wrapped in a dynamic proxy and must be public and not sealed.</remarks>
+    /// <typeparam name="TService">
+    /// The type of the stateless service to register.
+    /// </typeparam>
+    /// <returns>
+    /// A registration builder allowing further configuration of the component.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <typeparamref name="TService"/> is not a valid service type.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// Building the container doesn't contact Service Fabric. The runtime only learns about the service type when
+    /// <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> runs, and from then on it creates each service
+    /// instance by resolving it from a new lifetime scope. The service is wrapped in a dynamic proxy, so it must be
+    /// public and not sealed.
+    /// </para>
+    /// </remarks>
     public static IRegistrationBuilder<TService, ConcreteReflectionActivatorData, SingleRegistrationStyle>
         RegisterStatelessService<TService>(
             this ContainerBuilder builder,

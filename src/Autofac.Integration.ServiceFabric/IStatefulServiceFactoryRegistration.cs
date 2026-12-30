@@ -1,30 +1,51 @@
 ﻿// Copyright (c) Autofac Project. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Fabric;
 using Microsoft.ServiceFabric.Services.Runtime;
 
 namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
-/// Defines a registration for a factory that can create a stateful service.
+/// Registers stateful service types with the Service Fabric runtime, so the runtime creates their instances from Autofac.
 /// </summary>
+/// <remarks>
+/// <para>
+/// This is registration with the Service Fabric runtime, through
+/// <see cref="ServiceRuntime.RegisterServiceAsync(string, Func{StatefulServiceContext, StatefulServiceBase}, TimeSpan, CancellationToken)"/>,
+/// which maps a service type name from the service manifest to a factory. It is not an Autofac registration.
+/// <see cref="AutofacServiceExtensions.RegisterStatefulService{TService}"/> registers the service type with Autofac, and
+/// <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> calls this once the container is built.
+/// </para>
+/// </remarks>
 internal interface IStatefulServiceFactoryRegistration
 {
     /// <summary>
-    /// Registers a factory for creating a stateful service.
+    /// Registers a factory with the Service Fabric runtime that resolves <typeparamref name="TService"/> from a new
+    /// lifetime scope for each service instance.
     /// </summary>
     /// <param name="lifetimeScope">
-    /// The root lifetime scope / container serving as the parent from which
-    /// the service lifetime will be created.
+    /// The scope each service instance's lifetime scope begins from, usually the container.
     /// </param>
-    /// <param name="serviceTypeName">ServiceTypeName as provided in service manifest.</param>
-    /// <param name="lifetimeScopeTag">The tag applied to the <see cref="ILifetimeScope"/> in which the stateful service is hosted.</param>
+    /// <param name="serviceTypeName">
+    /// The service type name from the service manifest.
+    /// </param>
+    /// <param name="lifetimeScopeTag">
+    /// The tag applied to each service instance's lifetime scope.
+    /// </param>
     /// <param name="configurationAction">
-    /// Callback invoked after the global configuration action while configuring the lifetime scope for this registration.
+    /// The callback passed to <see cref="AutofacServiceExtensions.RegisterStatefulService{TService}"/>, which adds
+    /// Autofac registrations to each service instance's lifetime scope.
     /// </param>
-    /// <param name="cancellationToken">The token that cancels registration with the runtime.</param>
-    /// <typeparam name="TService">The type of the stateful service to register.</typeparam>
-    /// <returns>A task that completes when the runtime has registered the factory.</returns>
+    /// <param name="cancellationToken">
+    /// The token that cancels registration with the Service Fabric runtime.
+    /// </param>
+    /// <typeparam name="TService">
+    /// The stateful service type, already registered with Autofac.
+    /// </typeparam>
+    /// <returns>
+    /// A task that completes when the Service Fabric runtime has accepted the factory.
+    /// </returns>
     Task RegisterStatefulServiceFactoryAsync<TService>(
         ILifetimeScope lifetimeScope,
         string serviceTypeName,

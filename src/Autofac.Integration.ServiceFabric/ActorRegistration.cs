@@ -6,8 +6,15 @@ using Microsoft.ServiceFabric.Actors.Runtime;
 namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
-/// The arguments passed to <see cref="AutofacActorExtensions.RegisterActor"/>, carried to the runtime registration.
+/// The arguments passed to <see cref="AutofacActorExtensions.RegisterActor{TActor}"/>, kept until
+/// <see cref="LifetimeScopeExtensions.RunServiceFabricAsync"/> registers the actor type with the Service Fabric runtime.
 /// </summary>
+/// <remarks>
+/// <para>
+/// This is not an Autofac registration. <see cref="AutofacActorExtensions.RegisterActor{TActor}"/> registers the
+/// actor type with Autofac immediately; these arguments only configure the actor service that Service Fabric creates later.
+/// </para>
+/// </remarks>
 internal sealed class ActorRegistration
 {
     /// <summary>

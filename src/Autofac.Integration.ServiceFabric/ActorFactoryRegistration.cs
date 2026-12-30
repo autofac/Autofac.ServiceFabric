@@ -8,7 +8,7 @@ using Microsoft.ServiceFabric.Actors.Runtime;
 namespace Autofac.Integration.ServiceFabric;
 
 /// <summary>
-/// Default implementation of <see cref="IActorFactoryRegistration"/>.
+/// Registers actor types with the Service Fabric runtime. See <see cref="IActorFactoryRegistration"/>.
 /// </summary>
 // ReSharper disable once ClassNeverInstantiated.Global
 [SuppressMessage("Microsoft.Performance", "CA1812", Justification = "Instantiated at runtime via dependency injection")]
@@ -62,7 +62,7 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
     }
 
     /// <summary>
-    /// Creates the factory the actor runtime calls for each actor service replica.
+    /// Creates the factory the Service Fabric actor runtime calls for each actor service replica.
     /// </summary>
     /// <typeparam name="TActor">
     /// The type of actor the service hosts.
@@ -71,7 +71,7 @@ internal sealed class ActorFactoryRegistration : IActorFactoryRegistration
     /// The lifetime scope that resolves the actor service.
     /// </param>
     /// <param name="registration">
-    /// The arguments passed when the actor was registered.
+    /// The arguments passed to <see cref="AutofacActorExtensions.RegisterActor{TActor}"/>.
     /// </param>
     /// <returns>
     /// The actor service factory.
