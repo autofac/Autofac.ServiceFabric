@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <CodeAnalysisRuleSet>../../build/Test.ruleset</CodeAnalysisRuleSet>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <IsPackable>false</IsPackable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <ApplicationPackagePath>$(MSBuildThisFileDirectory)../../artifacts/ClusterTest/</ApplicationPackagePath>
+    <PublishDir>$(ApplicationPackagePath)ClusterTestPkg/Code/</PublishDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="../../build/stylecop.json" Link="stylecop.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Autofac.Integration.ServiceFabric/Autofac.Integration.ServiceFabric.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ServiceFabric.Actors" Version="8.8.121" />
+    <PackageReference Include="Microsoft.ServiceFabric.AspNetCore.Kestrel" Version="8.8.121" />
+    <PackageReference Include="Microsoft.ServiceFabric.Services" Version="8.8.121" />
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.4.47-beta">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <Target Name="CopyServiceFabricManifests" AfterTargets="Publish">
+    <ItemGroup>
+      <ApplicationPackageFile Include="ApplicationPackageRoot/**" />
+      <ServicePackageFile Include="PackageRoot/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ApplicationPackageFile)" DestinationFolder="$(ApplicationPackagePath)%(RecursiveDir)" />
+    <Copy SourceFiles="@(ServicePackageFile)" DestinationFolder="$(ApplicationPackagePath)ClusterTestPkg/%(RecursiveDir)" />
+  </Target>
+</Project>

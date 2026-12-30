@@ -11,6 +11,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Autofac.Integration.Service
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Test.Scenario.InternalsVisible", "test\Test.Scenario.InternalsVisible\Test.Scenario.InternalsVisible.csproj", "{1707F51B-7E92-4905-BA3A-AFE26A12B706}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Test.Cluster.Application", "test\Test.Cluster.Application\Test.Cluster.Application.csproj", "{5C2B8E4A-3D71-4F0E-9A6B-2E8D1C7F4B93}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{EFD7983F-DC17-4C4E-A006-0A64079985ED}"
 	ProjectSection(SolutionItems) = preProject
 		appveyor.yml = appveyor.yml
@@ -42,6 +44,10 @@ Global
 		{FB4888A6-9FA8-4F99-9A7E-3A7433B81532}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FB4888A6-9FA8-4F99-9A7E-3A7433B81532}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FB4888A6-9FA8-4F99-9A7E-3A7433B81532}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C2B8E4A-3D71-4F0E-9A6B-2E8D1C7F4B93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C2B8E4A-3D71-4F0E-9A6B-2E8D1C7F4B93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C2B8E4A-3D71-4F0E-9A6B-2E8D1C7F4B93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C2B8E4A-3D71-4F0E-9A6B-2E8D1C7F4B93}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
