@@ -64,4 +64,13 @@
     <MakeDir Directories="$(LogDirectory)" />
     <Exec Command="dotnet test &quot;%(SolutionFile.FullPath)&quot; -c $(Configuration) --results-directory &quot;$(LogDirectory)&quot; --logger:trx /p:Version=$(Version) --collect:&quot;XPlat Code Coverage&quot; --settings &quot;$(CoverageRunSettings)&quot;" />
   </Target>
+  <!-- Runs against a local development cluster. CI installs one first. -->
+  <Target Name="TestServiceFabricCluster">
+    <PropertyGroup>
+      <ClusterTestPackage>$([System.IO.Path]::Combine($(ArtifactDirectory),'ClusterTest'))</ClusterTestPackage>
+    </PropertyGroup>
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/build/Install-ServiceFabricCluster.ps1&quot;" Condition="'$(CI)'=='true'" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)/test/Test.Cluster.Application&quot; -c $(Configuration)" />
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/build/Test-ServiceFabricCluster.ps1&quot; -ApplicationPackagePath &quot;$(ClusterTestPackage)&quot;" />
+  </Target>
 </Project>

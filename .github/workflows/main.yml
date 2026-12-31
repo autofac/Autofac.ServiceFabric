@@ -23,6 +23,11 @@ jobs:
     with:
       solution: Autofac.ServiceFabric.sln
       dotnet-version: 10.0.x
+      # Service Fabric runs .NET 10 only on Windows until the Linux runtime reaches version 12.
+      verify: |
+        [
+          { "name": "Service Fabric cluster", "runner": "windows-2025", "target": "TestServiceFabricCluster" }
+        ]
 
   # nuget.org Trusted Publishing only trusts a workflow file in the repository
   # being built, so this push can't live in the shared workflow.
